@@ -1,0 +1,36 @@
+# --- Secrets and local configuration ---
+.env
+.env.*
+!.env.example
+
+# --- Python environment and build artefacts ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Tool caches ---
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- Local data ---
+# Raw downloads (SEC filings, API responses) can be large and are
+# reproducible from the source, so they stay local. See data/README.md.
+data/raw/
+data/cache/
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

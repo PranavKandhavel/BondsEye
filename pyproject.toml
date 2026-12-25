@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "debtwall"
+version = "0.0.1"
+description = "Debt Wall Radar: explainable airline debt-maturity and refinancing-risk screening."
+readme = "README.md"
+requires-python = ">=3.11"
+# Phase 0 installs only what it uses. Later phases add pandas, httpx,
+# streamlit, plotly, etc. when they are first needed and explained.
+dependencies = [
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
