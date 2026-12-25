@@ -15,9 +15,10 @@ An explainable screening tool for airline **debt maturities** and
 
 ## Current status
 
-**Phases 0–2 are complete** (project setup; accounting foundations and
-validated sample data; debt, lease and credit-facility data models). There are
-no financial ratio calculations, real (SEC/FRED) data or dashboard yet. Those
+**Phases 0–3 are complete** (project setup; accounting foundations and
+validated sample data; debt, lease and credit-facility data models; financial
+metrics engine). There is no real (SEC/FRED) data, stress testing, risk
+labelling or dashboard yet. Those
 arrive in later phases (see `CLAUDE.md`, section 8).
 
 What exists today:
@@ -30,6 +31,9 @@ What exists today:
 - Data-quality checks: balance-sheet identity, duplicates, unreported values (`src/debtwall/quality/`)
 - Debt maturity, debt instrument, lease and credit-facility models, with
   reconciliation checks against the balance sheet (`models/debt.py`, `quality/debt_checks.py`)
+- Financial metrics as pure, tested functions: liquidity, coverage, leverage,
+  free cash flow, maturity concentration (`src/debtwall/metrics/`). Formulas are in
+  `docs/methodology.md`
 - Sample datasets for two **fictional** airlines (`data/sample/`)
 - Unit tests (`tests/unit/`), data dictionary, glossary and learning notes (`docs/`)
 
@@ -72,6 +76,7 @@ src/debtwall/
   ingestion/        loading data from sources (CSV for now)
   normalization/    unit conversion to USD millions
   quality/          data-quality checks (flag, never fix)
+  metrics/          financial ratios (pure functions returning MetricResult)
   config.py         settings from .env
 scripts/            runnable helpers (validate_sample.py)
 tests/unit/         fast, isolated tests

@@ -1,0 +1,165 @@
+# Methodology
+
+This document describes the calculations **implemented** as of Phase 3. Code:
+`src/debtwall/metrics/`. Stress testing (Phase 6) and risk labels (Phase 7)
+aren't implemented yet.
+
+## 1. General rules
+
+| Rule | Detail |
+|---|---|
+| Units | All inputs and money outputs are **USD millions**, converted from the reported scale (Phase 1). Ratios are in **×**. Shares are in **%** (10.5 means 10.5%) |
+| Precision | Calculations use Python `Decimal` at full precision. Rounding happens **only for display**, half up (1.625 → 1.63) |
+| Period | One fiscal year. Balance-sheet inputs are taken at the fiscal year end (`as_of_date`). Income and cash flow inputs are for the year ending on that date |
+| Result shape | Every metric returns a `MetricResult`: value, status, unit, formula, inputs used, explanation and warnings |
+| Missing data | Any missing required input → `insufficient_data`. Never treated as zero. Never a partial sum |
+| Undefined ratios | Zero denominator, or a negative denominator that would rank companies backwards → `not_meaningful`, with the reason |
+| Sign convention | Costs and balances (interest expense, capex, cash, debt, maturities) must be ≥ 0. A negative value raises an error, because it's a data defect, not a financial condition |
+| No labels | Metrics measure. They don't classify. Thresholds belong to Phase 7 |
+
+### Status values
+
+| Status | Meaning | Example |
+|---|---|---|
+| `calculated` | A value was produced (it may carry warnings) | Beta interest coverage −0.28×, with an "operating loss" warning |
+| `not_meaningful` | Inputs exist, but no sensible number exists | Debt / EBITDA when EBITDA ≤ 0 |
+| `insufficient_data` | A required input is missing | Beta free cash flow (capex missing) |
+
+### Analyst configuration (`MetricsConfig`)
+
+| Setting | Default | Effect |
+|---|---|---|
+| `horizon_years` | 1 | The maturity horizon: buckets years 1..N (1–5 allowed). Always stated with results |
+| `include_facilities_expiring_within_horizon` | `False` | Whether a credit facility that expires on or before the horizon end counts toward liquidity |
+
+## 2. Liquidity
+
+### Eligible cash
+- **In words:** cash the company can freely use.
+- **Formula:** `eligible cash = cash and cash equivalents`. Restricted cash is excluded.
+- **Example:** Alpha 1,300 (restricted 200 excluded). Beta 400.
+- **Limitation:** some unrestricted cash is needed for daily operations, so this is an upper bound.
+
+### Committed facility headroom
+- **Formula:** `Σ (commitment − drawn − letters of credit)` over committed facilities, excluding those expiring on or before the horizon end (unless configured otherwise).
+- **Example:** Alpha 1,500 − 0 − 0 = **1,500**. Beta 300 − 100 − 150 = 50, but the facility expires 2026-11-30, inside the 12-month horizon, so it's excluded → **0**.
+- **Missing data:** facilities not collected → `insufficient_data`. Collected but the company has none → 0.
+- **Limitation:** a covenant breach can block drawing even on a committed line.
+
+### Available liquidity
+- **Formula:** `eligible cash + committed facility headroom`
+- **Example:** Alpha 1,300 + 1,500 = **2,800**. Beta 400 + 0 = **400**.
+
+### Maturities within horizon
+- **Formula:** `Σ long-term debt maturities in years 1..N + short-term borrowings`
+- **Example (12 months):** Alpha 800 + 0 = **800**. Beta 1,200 + 100 = **1,300**.
+- **Limitations:**
+  - It adds face amounts (the maturity table) to the carrying amount of short-term borrowings.
+  - It excludes interest and lease payments.
+  - Only whole annual buckets are used.
+
+### Cash coverage and liquidity coverage of near-term maturities
+- **In words:** how many times usable cash (or cash plus committed credit lines) covers borrowings due within the horizon.
+- **Formulas:** `cash coverage = eligible cash ÷ maturities within horizon`; `liquidity coverage = available liquidity ÷ maturities within horizon`
+- **Units:** ×. Below 1.0× means current resources don't cover what's due, so refinancing, cash generation or asset sales are needed.
+- **Example:**
+
+  | | Alpha | Beta |
+  |---|---|---|
+  | Cash coverage | 1,300 ÷ 800 = 1.63× | 400 ÷ 1,300 = 0.31× |
+  | Liquidity coverage | 2,800 ÷ 800 = 3.50× | 400 ÷ 1,300 = 0.31× |
+
+- **Edge cases:** nothing due → `not_meaningful`. Coverage below 1 → warning.
+- **Limitation:** a static snapshot. It ignores cash generated or burned during the horizon.
+
+### Current ratio
+- **Formula:** `total current assets ÷ total current liabilities`
+- **Example:** Alpha 2,500 ÷ 4,300 = 0.58×. Beta 900 ÷ 2,300 = 0.39×.
+- **Airline caveat:** the air traffic liability (prepaid tickets) inflates current liabilities, so values below 1 are common and don't signal distress by themselves.
+
+## 3. Coverage
+
+### Interest coverage
+- **In words:** how many times operating profit covers a year's interest.
+- **Formula:** `EBIT ÷ gross interest expense`. EBIT is operating income. Interest is **gross**, not net of interest income.
+- **Example:** Alpha 900 ÷ 300 = **3.00×**. Beta −50 ÷ 180 = **−0.28×**.
+- **Edge cases:**
+  - Zero interest → `not_meaningful`.
+  - Negative EBIT → calculated, with an "operating loss" warning. The ratio still ranks correctly (more negative is worse).
+  - EBIT below interest → warning.
+- **Limitation:** it covers interest only, not principal repayment. EBIT isn't cash.
+
+## 4. Leverage
+
+### Total borrowings, lease liabilities, lease-adjusted debt
+- **Formulas:**
+  - `total borrowings = short-term borrowings + current portion of LTD + LTD` (carrying amounts)
+  - `lease liabilities = current + non-current lease liabilities`
+  - `lease-adjusted debt = total borrowings + lease liabilities`
+- **Example:** Alpha 0 + 800 + 6,700 = **7,500**; leases 2,100; lease-adjusted 9,600. Beta 3,100; leases 1,020; lease-adjusted 4,120.
+- **Missing component** → `insufficient_data`, because a partial sum would understate debt. A **reported** zero is valid.
+
+### Net debt
+- **Formula:** `total borrowings − eligible cash`
+- **Example:** Alpha 7,500 − 1,300 = **6,200**. Beta 3,100 − 400 = **2,700**.
+- **Edge case:** negative net debt is valid (a net cash position) and carries a warning.
+- **Limitation:** it assumes all eligible cash could repay debt.
+
+### EBITDA
+- **Formula:** `EBIT + depreciation and amortization`
+- **Example:** Alpha 900 + 700 = **1,600**. Beta −50 + 250 = **200**.
+- **Limitation:** not cash flow. It ignores capex (large for airlines), interest, tax and working capital.
+
+### Debt / EBITDA and net debt / EBITDA
+- **In words:** roughly how many years of current EBITDA would repay the debt.
+- **Formulas:** `total borrowings ÷ EBITDA`; `net debt ÷ EBITDA`
+- **Example:** Alpha 7,500 ÷ 1,600 = **4.69×**, net 3.88×. Beta 3,100 ÷ 200 = **15.50×**, net 13.50×.
+- **Edge case:** EBITDA ≤ 0 → `not_meaningful`. For example, 3,100 ÷ −100 = −31× would rank a loss-making airline as *less* levered than a profitable one.
+- **Limitations:**
+  - Very sensitive when EBITDA is small.
+  - Compares one year's flow with a point-in-time stock.
+  - Quarterly data will need last-twelve-months (LTM) EBITDA.
+
+### Lease-adjusted leverage: deliberately not implemented
+Operating lease cost is already deducted inside EBITDA. Dividing
+(borrowings + leases) by EBITDA would penalise leases twice. The consistent
+ratio uses **EBITDAR** (EBITDA + rent), and operating lease cost isn't collected
+yet.
+
+## 5. Cash flow
+
+### Free cash flow (simplified)
+- **Formula:** `operating cash flow − capital expenditure`, using the cash flow statement's net cash from operating activities and cash paid for property and equipment.
+- **Example:** Alpha 1,200 − 1,000 = **200**. Beta: capex missing → **insufficient data**. A careless system would report 150.
+- **Edge cases:** negative FCF → warning. Negative operating cash flow is allowed.
+- **Limitations:**
+  - Capex is lumpy.
+  - Aircraft financed directly by lenders or lessors may never appear as capex.
+  - It's one year, not a trend.
+
+## 6. Maturity concentration
+
+### Near-term maturity share
+- **Formula:** `year-1 maturities ÷ total scheduled maturities × 100` (face amounts)
+- **Example:** Alpha 800 ÷ 7,600 = **10.5%**. Beta 1,200 ÷ 3,050 = **39.3%**.
+
+### Peak-year share
+- **Formula:** `largest of years 1–5 ÷ total scheduled maturities × 100`. "Thereafter" is excluded because it spans many years. On a tie, the earliest year is reported.
+- **Example:** Alpha: year 4, 1,200 ÷ 7,600 = **15.8%**. Beta: year 1, **39.3%**.
+- **Edge cases:** no scheduled maturities → `not_meaningful`. Any bucket missing → `insufficient_data`.
+- **Limitation:** shares ignore absolute size, so read them alongside the coverage metrics.
+
+## 7. Calculation order
+
+`src/debtwall/metrics/report.py` computes metrics in dependency order:
+
+```
+eligible cash ─┬─► available liquidity ─► liquidity coverage
+facility headroom ┘
+maturities within horizon ─► cash / liquidity coverage
+total borrowings ─► net debt ─► net debt / EBITDA
+EBIT + D&A ─► EBITDA ─► debt / EBITDA
+```
+
+If an upstream metric has no value, every metric that depends on it reports
+`insufficient_data`.

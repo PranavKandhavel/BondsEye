@@ -96,6 +96,25 @@ first taught.
 | **Present value (PV)** | Today's value of future cash flows, discounted at an interest rate. | 2 |
 | **Sale-leaseback** | Selling an asset and leasing it back: cash today, lease obligations later. | 2 |
 | **Lease-adjusted leverage** | Leverage measured with lease liabilities added to debt. | 2 |
+| **Ratio** | One quantity divided by another, so companies of different sizes can be compared. | 3 |
+| **× (times)** | Unit of a coverage or leverage ratio: 3.0× means "three times". | 3 |
+| **Eligible cash** | Cash and cash equivalents, excluding restricted cash. | 3 |
+| **Headroom (facility)** | Undrawn usable capacity: commitment − drawn − letters of credit. | 3 |
+| **Available liquidity** | Eligible cash + committed facility headroom. | 3 |
+| **Horizon** | The period over which maturities are counted (e.g. next 12 months). Must always be stated. | 3 |
+| **Cash coverage (of maturities)** | Eligible cash ÷ borrowings due within the horizon. | 3 |
+| **Liquidity coverage** | Available liquidity ÷ borrowings due within the horizon. | 3 |
+| **Current ratio** | Current assets ÷ current liabilities. | 3 |
+| **Net debt** | Total borrowings − eligible cash. Negative = net cash. | 3 |
+| **Net cash position** | Eligible cash exceeds borrowings. | 3 |
+| **Debt / EBITDA** | Borrowings ÷ EBITDA: a leverage ratio, roughly "years of EBITDA to repay". | 3 |
+| **EBITDAR** | EBITDA + rent (operating lease cost). Pairs consistently with lease-adjusted debt. | 3 |
+| **LTM (last twelve months)** | Sum of the latest four quarters, used to annualise flow measures. | 3 |
+| **Maturity concentration** | How much of the debt falls due in a single period. | 3 |
+| **Near-term maturity share** | Year-1 maturities ÷ total scheduled maturities. | 3 |
+| **Peak-year share** | Largest single-year maturity (years 1–5) ÷ total scheduled maturities. | 3 |
+| **Not meaningful (n.m.)** | Inputs exist but the ratio has no sensible value (e.g. negative EBITDA). | 3 |
+| **Insufficient data** | A required input is missing, so no value is calculated. | 3 |
 
 ## Data sources and technical terms
 
@@ -116,3 +135,5 @@ first taught.
 | **Decimal** | Python's exact decimal number type, used for money instead of binary floats. | 1 |
 | **Normalization** | Converting values to a common unit (here USD millions) while keeping the originals. | 1 |
 | **Enum** | A fixed list of allowed values, e.g. the permitted scales. | 1 |
+| **Pure function** | A function whose output depends only on its inputs, with no file, database or network access. | 3 |
+| **Round half up / banker's rounding** | Two rounding rules: 1.625 → 1.63 (half up) vs 1.62 (half to even, Python's Decimal default). | 3 |
