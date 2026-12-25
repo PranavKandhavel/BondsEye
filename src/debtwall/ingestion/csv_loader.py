@@ -6,6 +6,7 @@ line numbers, so a person can correct the source file.
 """
 
 import csv
+from collections.abc import Sequence
 from pathlib import Path
 from typing import TypeVar
 
@@ -35,8 +36,9 @@ def _describe(exc: ValidationError) -> str:
 def load_records_from_csv(path: Path, model: type[ModelT]) -> list[ModelT]:
     """Read every row as `model`. Raise CsvLoadError if any row is invalid.
 
-    The header must contain exactly the model's fields, so a typo in a column
-    name is caught instead of silently dropping that column.
+    Every required field must have a column; optional columns (e.g. the
+    provenance fields) may be omitted. Unknown columns are rejected, so a typo
+    in a column name is caught instead of silently dropping that column.
     """
     fields = model.model_fields
     records: list[ModelT] = []
@@ -45,7 +47,7 @@ def load_records_from_csv(path: Path, model: type[ModelT]) -> list[ModelT]:
     with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         header = reader.fieldnames or []
-        missing = [name for name in fields if name not in header]
+        missing = [name for name, info in fields.items() if info.is_required() and name not in header]
         unexpected = [name for name in header if name not in fields]
         if missing or unexpected:
             problems = []
@@ -79,3 +81,22 @@ def load_records_from_csv(path: Path, model: type[ModelT]) -> list[ModelT]:
 def load_facts_from_csv(path: Path) -> list[FinancialFact]:
     """Load financial-statement facts (Phase 1 format)."""
     return load_records_from_csv(path, FinancialFact)
+
+
+def write_records_to_csv(path: Path, records: Sequence[BaseModel]) -> None:
+    """Write records with one column per model field (round-trips with the loader).
+
+    Raises ValueError for an empty sequence: an empty file has no header to
+    tell a reader what the columns would have been.
+    """
+    if not records:
+        raise ValueError(f"no records to write to {path}")
+    columns = list(type(records[0]).model_fields)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns)
+        writer.writeheader()
+        for record in records:
+            # mode="json": Decimal -> exact string, date -> ISO, enum -> value.
+            row = record.model_dump(mode="json")
+            writer.writerow({c: "" if row[c] is None else row[c] for c in columns})

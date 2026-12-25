@@ -1,7 +1,8 @@
 # Methodology
 
-This document describes the calculations **implemented** as of Phase 3. Code:
-`src/debtwall/metrics/`. Stress testing (Phase 6) and risk labels (Phase 7)
+This document describes the calculations **implemented** as of Phase 4. Code:
+`src/debtwall/metrics/` (calculations) and `src/debtwall/ingestion/` (source
+data selection, section 8). Stress testing (Phase 6) and risk labels (Phase 7)
 aren't implemented yet.
 
 ## 1. General rules
@@ -163,3 +164,20 @@ EBIT + D&A ─► EBITDA ─► debt / EBITDA
 
 If an upstream metric has no value, every metric that depends on it reports
 `insufficient_data`.
+
+## 8. Source data selection (Phase 4)
+
+Details: `docs/sources_and_extraction.md`.
+
+- **Point in time:** for a cutoff date, only records with `filing_date ≤ cutoff`
+  are eligible. For each (company, metric, period) the latest eligible filing
+  is used. Earlier differing values are reported as revisions. Same-day
+  disagreements are unresolved conflicts, and no value is used.
+- **Annual flows only:** metrics use duration facts of 350–380 days.
+  Quarterly and year-to-date flows are excluded until LTM is implemented.
+- **Verification before selection:** verification decisions are tied to a
+  specific filing and extracted value. Rejected values are excluded.
+- **Tag mapping:** ranked accepted XBRL tags per metric. Flagged tags are never
+  used automatically.
+- **No tag ≠ zero:** a metric without an accepted tag is missing until a
+  person records a value manually, with a reason.

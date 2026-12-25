@@ -17,8 +17,10 @@ An explainable screening tool for airline **debt maturities** and
 
 **Phases 0–3 are complete** (project setup; accounting foundations and
 validated sample data; debt, lease and credit-facility data models; financial
-metrics engine). There is no real (SEC/FRED) data, stress testing, risk
-labelling or dashboard yet. Those
+metrics engine). **Phase 4** (SEC data ingestion) is implemented and tested
+offline with simulated SEC responses. It hasn't yet been run against the live
+SEC, because that needs your `SEC_USER_AGENT` in `.env`. There is no FRED data,
+stress testing, risk labelling or dashboard yet. Those
 arrive in later phases (see `CLAUDE.md`, section 8).
 
 What exists today:
@@ -34,6 +36,10 @@ What exists today:
 - Financial metrics as pure, tested functions: liquidity, coverage, leverage,
   free cash flow, maturity concentration (`src/debtwall/metrics/`). Formulas are in
   `docs/methodology.md`
+- SEC EDGAR ingestion: a fair-access client, raw storage with checksums, XBRL
+  tag mapping, extraction with full provenance, point-in-time selection, and a
+  manual verification workflow (`src/debtwall/data_sources/`,
+  `src/debtwall/ingestion/`). See `docs/sources_and_extraction.md`
 - Sample datasets for two **fictional** airlines (`data/sample/`)
 - Unit tests (`tests/unit/`), data dictionary, glossary and learning notes (`docs/`)
 
@@ -68,12 +74,27 @@ pytest
 If PowerShell blocks the activation script, run this once:
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
+## Real SEC data (Phase 4)
+
+Requires `SEC_USER_AGENT` in `.env` (an app name plus a contact email; the SEC
+requires it). Then:
+
+```powershell
+python scripts/verify_companies.py   # confirm CIKs; then mark them verified in data/reference/airlines.csv
+python scripts/ingest_sec.py         # download (cached) and extract; read the issues report
+python scripts/sec_report.py --company SPIRIT --period-end 2022-12-31 --cutoff 2023-12-31
+```
+
+Verify material figures by adding rows to `data/verification/verification_log.csv`.
+Enter items Company Facts lacks in `data/manual/`.
+
 ## Project layout
 
 ```text
 src/debtwall/
-  models/           validated data structures (FinancialFact)
-  ingestion/        loading data from sources (CSV for now)
+  models/           validated data structures (facts, debt, provenance, registry, verification)
+  data_sources/     SEC EDGAR client
+  ingestion/        CSV loading, raw storage, XBRL extraction, point-in-time selection
   normalization/    unit conversion to USD millions
   quality/          data-quality checks (flag, never fix)
   metrics/          financial ratios (pure functions returning MetricResult)

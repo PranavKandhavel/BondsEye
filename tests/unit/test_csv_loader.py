@@ -5,11 +5,19 @@ from pathlib import Path
 
 import pytest
 
-from debtwall.ingestion.csv_loader import EXPECTED_COLUMNS, CsvLoadError, load_facts_from_csv
+from debtwall.ingestion.csv_loader import (
+    CsvLoadError,
+    load_facts_from_csv,
+    write_records_to_csv,
+)
 from debtwall.models.financial_fact import Metric, ValueStatus
 
 SAMPLE_CSV = Path(__file__).parents[2] / "data" / "sample" / "fictional_airlines_fy2025.csv"
-HEADER = ",".join(EXPECTED_COLUMNS)
+# The Phase 1 column set: optional provenance columns are omitted on purpose.
+HEADER = (
+    "company_id,company_name,metric,period_start,period_end,value,scale,currency,"
+    "status,filing_date,source,notes"
+)
 
 
 def test_sample_dataset_loads_completely() -> None:
@@ -57,6 +65,18 @@ def test_misspelled_column_is_rejected(tmp_path: Path) -> None:
         load_facts_from_csv(path)
     assert "missing columns: value" in str(excinfo.value)
     assert "unexpected columns: valeu" in str(excinfo.value)
+
+
+def test_write_then_load_round_trips_exactly(tmp_path: Path) -> None:
+    facts = load_facts_from_csv(SAMPLE_CSV)
+    path = tmp_path / "out" / "facts.csv"
+    write_records_to_csv(path, facts)
+    assert load_facts_from_csv(path) == facts
+
+
+def test_writing_no_records_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="no records"):
+        write_records_to_csv(tmp_path / "empty.csv", [])
 
 
 def test_missing_column_is_rejected(tmp_path: Path) -> None:

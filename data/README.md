@@ -5,8 +5,11 @@ Local data used by Debt Wall Radar. No real company data exists yet.
 | Folder | Contents | Committed to Git? |
 |---|---|---|
 | `sample/` | Small, **fictional**, manually entered datasets for tests and demos (financial statements: Phase 1; debt, leases, facilities: Phase 2) | **Yes** |
-| `raw/` | Unmodified source responses (SEC filings, FRED API JSON), exactly as downloaded | **No**. Large, and reproducible from the source |
-| `processed/` | Normalized, validated data derived from `raw/` | Only small samples needed for tests and demos |
+| `reference/` | Company registry (`airlines.csv`): CIKs and their verification status | **Yes** |
+| `manual/` | Figures a person read from filings (items Company Facts lacks) | **Yes**. Human work |
+| `verification/` | `verification_log.csv`: verified / corrected / rejected decisions | **Yes**. Human work |
+| `raw/` | Unmodified source responses (SEC JSON), byte-for-byte, with `.meta.json` checksums | **No**. Large, and reproducible from the source |
+| `processed/sec/` | Facts extracted from `raw/` by `scripts/ingest_sec.py` | **No**. Rebuilt by the script |
 | `cache/` | Temporary HTTP cache | **No** |
 
 ## Rules

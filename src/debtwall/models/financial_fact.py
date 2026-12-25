@@ -11,7 +11,9 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
+
+from debtwall.models.provenance import Provenance
 
 
 class Statement(StrEnum):
@@ -162,8 +164,11 @@ def check_value_matches_status(value: Decimal | None, status: ValueStatus) -> No
         raise ValueError(f"status is '{status}' but a value was given; use 'reported'")
 
 
-class FinancialFact(BaseModel):
-    """One financial value with its period, unit, currency, status and source."""
+class FinancialFact(Provenance):
+    """One financial value with its period, unit, currency, status and source.
+
+    Provenance fields (CIK, XBRL tag, accession number, ...) are inherited.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 

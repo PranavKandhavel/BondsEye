@@ -1,0 +1,3 @@
+company_id,name,cik,ticker,fiscal_year_end,role,cik_verification,verified_on,notes
+SPIRIT,Spirit Airlines Inc.,0001498710,SAVE,12-31,case_study,unverified,,"CIK entered from memory: confirm with scripts/verify_companies.py. Ticker may no longer be listed after the 2024-25 bankruptcy process; the CIK is the key."
+SOUTHWEST,Southwest Airlines Co.,0000092380,LUV,12-31,comparator,unverified,,"CIK entered from memory: confirm with scripts/verify_companies.py."

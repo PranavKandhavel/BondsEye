@@ -121,6 +121,25 @@ first taught.
 | Term | Meaning | Phase |
 |---|---|---|
 | **SEC** | U.S. Securities and Exchange Commission, the regulator that receives public companies' filings. | 0 |
+| **10-K** | Annual report: audited statements and notes. Due 60–90 days after year end. | 4 |
+| **10-Q** | Quarterly report for Q1–Q3. Reviewed, not audited. Due 40–45 days after quarter end. | 4 |
+| **8-K** | Current report of a major event (e.g. new financing, bankruptcy filing). | 4 |
+| **Amendment (10-K/A, 10-Q/A)** | A filing that corrects an earlier one. | 4 |
+| **Restatement** | A correction of previously reported figures, often shown in a later filing's comparatives. | 4 |
+| **Comparative figures** | Prior-period numbers repeated in a later filing for comparison. | 4 |
+| **CIK** | Central Index Key: the SEC's permanent identifier for a filer. | 4 |
+| **Ticker** | Exchange trading symbol. Can change or disappear. | 4 |
+| **Accession number** | Unique ID of one EDGAR filing, e.g. 0001498710-23-000012. | 4 |
+| **XBRL** | eXtensible Business Reporting Language: machine-readable tags on financial statement numbers. | 4 |
+| **US GAAP taxonomy** | The standard dictionary of XBRL tags for US GAAP filers. | 4 |
+| **Extension (custom) tag** | A company-defined XBRL tag, used when no standard tag fits. | 4 |
+| **Dimension (XBRL)** | An extra qualifier on a fact (e.g. per debt instrument). Excluded from Company Facts. | 4 |
+| **Company Facts API** | SEC endpoint returning all of a company's non-dimensional XBRL facts. | 4 |
+| **Point-in-time data** | Data as it was publicly known on a given date. | 4 |
+| **Look-ahead bias** | Using information that wasn't yet public at the analysis date. | 4 |
+| **Cutoff date** | The analysis date. Only filings made on or before it are used. | 4 |
+| **Data lineage** | The traceable path from a displayed value back to its source document. | 4 |
+| **Fair access (SEC)** | SEC rules for automated access: identify yourself, at most 10 requests a second. | 4 |
 | **EDGAR** | The SEC's public database of company filings. | 0 |
 | **FRED** | Federal Reserve Economic Data, a free database of interest rates and economic series run by the Federal Reserve Bank of St. Louis. | 0 |
 | **API** | Application Programming Interface: a defined way for programs to request data from a service. | 0 |
@@ -136,4 +155,9 @@ first taught.
 | **Normalization** | Converting values to a common unit (here USD millions) while keeping the originals. | 1 |
 | **Enum** | A fixed list of allowed values, e.g. the permitted scales. | 1 |
 | **Pure function** | A function whose output depends only on its inputs, with no file, database or network access. | 3 |
+| **HTTP status 429 / 5xx** | "Too many requests" / server errors: temporary, so they're retried with back-off. | 4 |
+| **Exponential back-off** | Waiting longer after each failed retry (1 s, 2 s, 4 s …). | 4 |
+| **User-Agent** (header) | Identifies the requester. The SEC requires an app name and contact email. | 4 |
+| **SHA-256 checksum** | A fingerprint of a file's bytes. Any change to the file changes it. | 4 |
+| **Mock transport** | A fake HTTP layer used in tests, so no real network calls are made. | 4 |
 | **Round half up / banker's rounding** | Two rounding rules: 1.625 → 1.63 (half up) vs 1.62 (half to even, Python's Decimal default). | 3 |

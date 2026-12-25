@@ -1,8 +1,9 @@
 # Data dictionary
 
-This document describes what is **implemented** as of Phase 2. Sections 1–6
+This document describes what is **implemented** as of Phase 4. Sections 1–6
 cover financial-statement facts (Phase 1). Section 7 covers debt, lease and
-credit-facility records (Phase 2). The code source
+credit-facility records (Phase 2). Sections 8–11 cover provenance, the company
+registry, verification and manual entry (Phase 4). The code source
 of truth is `src/debtwall/models/financial_fact.py` (`METRIC_DEFINITIONS`).
 
 ## 1. Record structure: one row = one fact (long format)
@@ -211,3 +212,63 @@ Every check returns **not assessed** when inputs are missing or duplicated.
 | Instruments | 6 (20% floating, 64% secured) | 4 (62% floating, 92% secured) |
 | Revolver | 1,500 committed, undrawn, expires 2028 | 300 committed, 100 drawn, 150 letters of credit, **expires 2026** |
 | Lease liabilities | 2,100 (operating 1,700, finance 400) | 1,020 (operating 820, finance 200) |
+
+## 8. Provenance fields (Phase 4)
+
+Code: `src/debtwall/models/provenance.py`. Every `FinancialFact` and every
+debt record (section 7) carries these **optional** fields. Manually entered
+sample files may omit the columns, and the defaults apply.
+
+| Field | Meaning | Default |
+|---|---|---|
+| `cik` | SEC Central Index Key, 10 digits zero-padded | blank |
+| `xbrl_tag` | US GAAP tag the value came from (`A+B` when components were summed) | blank |
+| `accession_number` | EDGAR filing ID, e.g. `0001498710-23-000012` (format validated) | blank |
+| `form_type` | `10-K`, `10-K/A`, `10-Q`, `10-Q/A` | blank |
+| `source_url` | Filing index page, for human verification | blank |
+| `extraction_method` | `manual_entry` or `sec_company_facts` | `manual_entry` |
+| `validation_status` | `unverified`, `verified`, `corrected` or `rejected` | `unverified` |
+
+SEC-extracted facts use `scale = units` (whole dollars) and
+`source = "SEC EDGAR Company Facts API"`. `notes` records the filing's
+`fy`/`fp` labels for reference only.
+
+## 9. Company registry (`data/reference/airlines.csv`)
+
+| Field | Meaning |
+|---|---|
+| `company_id` | Internal ID used everywhere (e.g. `SPIRIT`) |
+| `name` | Legal name |
+| `cik` | 10-digit CIK: the permanent key |
+| `ticker` | Display label only. May change or disappear |
+| `fiscal_year_end` | `MM-DD` |
+| `role` | e.g. `case_study`, `comparator` |
+| `cik_verification` | `unverified` / `verified`. Ingestion requires `verified` |
+| `verified_on` | Required when verified |
+| `notes` | Free text |
+
+## 10. Verification log (`data/verification/verification_log.csv`)
+
+| Field | Meaning |
+|---|---|
+| `company_id`, `record_type` (`financial_fact` / `debt_maturity`) | What was checked |
+| `item` | A metric name, or a maturity bucket |
+| `period_end` | Period end, or balance sheet date |
+| `accession_number` | The filing the extracted value came from |
+| `scale`, `extracted_value` | The value as extracted (must match the record exactly) |
+| `verified_value` | The value in the document. Required for `corrected` |
+| `outcome` | `verified` / `corrected` / `rejected` |
+| `document_location` | Where it was checked, e.g. `10-K p.84, Note 7` |
+| `verified_by`, `verified_on` | Who and when |
+| `reason` | Required for `corrected` and `rejected` |
+
+## 11. Manual entry files (`data/manual/`)
+
+| File | Model | Use for |
+|---|---|---|
+| `manual_facts.csv` | `FinancialFact` | Lines Company Facts lacks: a reported zero, custom-tagged capex |
+| `debt_maturities.csv` | `DebtMaturityEntry` | Maturity tables that aren't (fully) tagged |
+| `credit_facilities.csv` | `CreditFacility` | Revolvers, from the 10-K debt note |
+
+Manual rows must carry the filing's `accession_number` and `filing_date`,
+and a `notes` reason. They go through the same point-in-time selection.

@@ -10,7 +10,7 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from debtwall.models.financial_fact import (
     Scale,
@@ -18,6 +18,7 @@ from debtwall.models.financial_fact import (
     check_currency_code,
     check_value_matches_status,
 )
+from debtwall.models.provenance import Provenance
 
 
 class MaturityBucket(StrEnum):
@@ -91,8 +92,8 @@ def bucket_for_date(as_of_date: date, payment_date: date) -> MaturityBucket:
     return MaturityBucket.THEREAFTER
 
 
-class DebtRecordBase(BaseModel):
-    """Provenance shared by every debt-related record."""
+class DebtRecordBase(Provenance):
+    """Fields shared by every debt-related record (plus inherited provenance)."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 

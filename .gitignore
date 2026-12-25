@@ -24,6 +24,9 @@ htmlcov/
 # reproducible from the source, so they stay local. See data/README.md.
 data/raw/
 data/cache/
+# Extracted SEC facts: rebuilt by scripts/ingest_sec.py from the SEC. The human
+# work (data/reference, data/manual, data/verification) IS committed.
+data/processed/sec/
 # Local databases
 *.db
 *.sqlite

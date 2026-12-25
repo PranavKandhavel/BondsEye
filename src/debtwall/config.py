@@ -48,3 +48,27 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """Load settings fresh from the environment and `.env` file."""
     return Settings()
+
+
+class MissingConfigurationError(RuntimeError):
+    """A setting required for the requested operation is not configured."""
+
+
+def require_sec_user_agent(settings: Settings) -> str:
+    """Return the SEC User-Agent, or stop with a clear message.
+
+    SEC fair-access guidance requires automated requests to identify the
+    requester, including a contact email. We never send requests without it,
+    and never put its value in error messages or logs.
+    """
+    user_agent = settings.sec_user_agent
+    if user_agent is None:
+        raise MissingConfigurationError(
+            "SEC_USER_AGENT is not set. Copy .env.example to .env and set it to an app name "
+            "and contact email, e.g. 'MyApp contact@example.com'."
+        )
+    if "@" not in user_agent:
+        raise MissingConfigurationError(
+            "SEC_USER_AGENT must include a contact email address, as SEC guidance requires."
+        )
+    return user_agent
