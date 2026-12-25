@@ -15,16 +15,29 @@ An explainable screening tool for airline **debt maturities** and
 
 ## Current status
 
-**Phase 0 (project setup and finance foundations) is complete.** There are no
-financial calculations, data ingestion or dashboard yet. Those arrive in later
-phases (see `CLAUDE.md`, section 8).
+**Phases 0–2 are complete** (project setup; accounting foundations and
+validated sample data; debt, lease and credit-facility data models). There are
+no financial ratio calculations, real (SEC/FRED) data or dashboard yet. Those
+arrive in later phases (see `CLAUDE.md`, section 8).
 
 What exists today:
 
-- Python package skeleton (`src/debtwall/`)
 - Configuration loading from `.env` (`src/debtwall/config.py`)
-- Unit tests for configuration (`tests/unit/`)
-- Glossary and Phase 0 learning notes (`docs/`)
+- `FinancialFact` data model with validation of periods, signs, status, filing
+  dates and currency format (`src/debtwall/models/`)
+- Conversion to USD millions that preserves the original values (`src/debtwall/normalization/`)
+- CSV loader that reports every invalid row (`src/debtwall/ingestion/`)
+- Data-quality checks: balance-sheet identity, duplicates, unreported values (`src/debtwall/quality/`)
+- Debt maturity, debt instrument, lease and credit-facility models, with
+  reconciliation checks against the balance sheet (`models/debt.py`, `quality/debt_checks.py`)
+- Sample datasets for two **fictional** airlines (`data/sample/`)
+- Unit tests (`tests/unit/`), data dictionary, glossary and learning notes (`docs/`)
+
+Try it:
+
+```powershell
+python scripts/validate_sample.py
+```
 
 ## Setup (Windows, PowerShell)
 
@@ -54,10 +67,17 @@ If PowerShell blocks the activation script, run this once:
 ## Project layout
 
 ```text
-src/debtwall/       application code (one module per responsibility)
+src/debtwall/
+  models/           validated data structures (FinancialFact)
+  ingestion/        loading data from sources (CSV for now)
+  normalization/    unit conversion to USD millions
+  quality/          data-quality checks (flag, never fix)
+  config.py         settings from .env
+scripts/            runnable helpers (validate_sample.py)
 tests/unit/         fast, isolated tests
-data/               local data, see data/README.md (raw downloads not committed)
-docs/               glossary, learning notes, and later methodology
+data/sample/        small fictional dataset (committed)
+data/               see data/README.md (raw downloads not committed)
+docs/               data dictionary, glossary, learning notes
 ```
 
 ## Configuration

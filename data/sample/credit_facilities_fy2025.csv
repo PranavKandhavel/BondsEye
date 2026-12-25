@@ -1,0 +1,3 @@
+company_id,as_of_date,scale,currency,filing_date,source,notes,facility_id,name,committed,security,commitment,drawn,letters_of_credit,maturity_date
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,ARCF,Revolving credit facility,true,secured,1500,0,0,2028-10-31
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",Drawn amount is reported as short-term borrowings; facility expires within 12 months,BRCF,Revolving credit facility,true,secured,300000,100000,150000,2026-11-30

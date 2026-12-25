@@ -1,0 +1,25 @@
+company_id,as_of_date,scale,currency,filing_date,source,notes,lease_type,bucket,undiscounted_payment,status
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_1,330,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_2,310,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_3,290,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_4,260,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_5,230,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,thereafter,680,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_1,80,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_2,80,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_3,75,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_4,70,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_5,60,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,thereafter,135,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_1,150000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_2,140000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_3,130000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_4,120000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,year_5,110000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,thereafter,350000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_1,40000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_2,40000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_3,40000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_4,35000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,year_5,30000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,thereafter,65000,reported

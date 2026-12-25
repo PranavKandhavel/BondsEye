@@ -1,9 +1,10 @@
 # data/
 
-Local data used by Debt Wall Radar. Nothing here is real yet (Phase 0).
+Local data used by Debt Wall Radar. No real company data exists yet.
 
 | Folder | Contents | Committed to Git? |
 |---|---|---|
+| `sample/` | Small, **fictional**, manually entered datasets for tests and demos (financial statements: Phase 1; debt, leases, facilities: Phase 2) | **Yes** |
 | `raw/` | Unmodified source responses (SEC filings, FRED API JSON), exactly as downloaded | **No**. Large, and reproducible from the source |
 | `processed/` | Normalized, validated data derived from `raw/` | Only small samples needed for tests and demos |
 | `cache/` | Temporary HTTP cache | **No** |

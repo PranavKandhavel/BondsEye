@@ -1,0 +1,13 @@
+company_id,as_of_date,scale,currency,filing_date,source,notes,bucket,principal,status
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_1,800,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_2,1100,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_3,900,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_4,1200,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_5,1000,reported
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,thereafter,2600,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_1,1200000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_2,300000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_3,600000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_4,200000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,year_5,400000,reported
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,thereafter,350000,reported

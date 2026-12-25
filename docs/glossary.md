@@ -33,6 +33,70 @@ first taught.
 | **Credit rating** | A formal opinion on creditworthiness from an agency such as S&P or Moody's. This project does **not** produce one. | 0 |
 | **Screening** | A quick, rule-based filter that flags companies for closer human review. | 0 |
 
+| **Income statement** | Revenue, expenses and profit over a period. | 1 |
+| **Balance sheet** | Assets, liabilities and equity at one date. Assets = liabilities + equity. | 1 |
+| **Cash flow statement** | Cash in and out over a period: operating, investing and financing sections. | 1 |
+| **Stock vs flow (instant vs duration)** | A stock is measured at a moment (cash at 31 Dec). A flow accumulates over a period (revenue for 2025). | 1 |
+| **Net income** | Profit after all expenses, interest and tax. | 1 |
+| **Depreciation & amortization (D&A)** | Non-cash expense spreading the cost of long-lived assets over their useful life. | 1 |
+| **EBITDA** | Earnings Before Interest, Taxes, Depreciation and Amortization = EBIT + D&A. Ignores the cost of replacing assets. | 1 |
+| **Interest expense (gross)** | Interest cost on borrowings, before subtracting any interest income. | 1 |
+| **Asset** | Something the company owns or controls that has economic value. | 1 |
+| **Liability** | An obligation the company owes. | 1 |
+| **Equity** | Assets − liabilities: the owners' residual claim. Can be negative. | 1 |
+| **Current (asset/liability)** | Expected to turn into cash, or to be due, within 12 months. | 1 |
+| **Current portion of long-term debt** | Principal of long-term debt due within the next 12 months. | 1 |
+| **Short-term borrowings** | Borrowings originally due within 12 months, such as a drawn credit line. | 1 |
+| **Total borrowings** | Short-term borrowings + current portion of LTD + long-term debt. Excludes leases. | 1 |
+| **Restricted cash** | Cash held but not freely usable (collateral, deposits). Excluded from eligible cash. | 1 |
+| **Lease liability** | Present value of future lease payments. Shown separately from borrowings. | 1 |
+| **Right-of-use (ROU) asset** | The asset side of a lease: the right to use, e.g., a leased aircraft. | 1 |
+| **Air traffic liability** | Cash received for tickets on flights not yet flown. | 1 |
+| **Working capital** | Current assets − current liabilities. Often negative for airlines. | 1 |
+| **Receivables** | Money owed to the company for services already delivered. | 1 |
+| **Operating / investing / financing activities** | The three sections of the cash flow statement: running the business, buying long-lived assets, and borrowing, repaying or paying owners. | 1 |
+| **US GAAP** | US Generally Accepted Accounting Principles, the accounting rules US public companies follow. | 1 |
+| **Sign convention** | The rule for storing positive vs negative values. Here, costs and outflows are positive magnitudes. | 1 |
+| **Term loan** | A loan for a fixed amount from a bank or syndicate, often amortizing and floating-rate. | 2 |
+| **Syndicate** | A group of banks lending together under one agreement. | 2 |
+| **Revolving credit facility (revolver)** | A credit line that can be drawn, repaid and redrawn up to a limit. | 2 |
+| **Committed facility** | A facility the bank is contractually obliged to fund, subject to conditions. | 2 |
+| **Letter of credit (LC)** | A bank's guarantee of payment to a third party. When issued under a revolver, it uses up capacity. | 2 |
+| **Bullet repayment** | All principal repaid at maturity. | 2 |
+| **Amortizing repayment** | Principal repaid in instalments over the life of the loan. | 2 |
+| **Maturity schedule / table** | Principal due in each of the next five years plus "thereafter" (10-K debt note). | 2 |
+| **Face amount** | The principal that must be repaid. | 2 |
+| **Carrying amount** | The balance sheet value of debt: face minus unamortized discount and issuance costs. | 2 |
+| **Debt issuance costs** | Fees paid to raise debt, spread over its life and deducted from carrying amount. | 2 |
+| **Secured debt** | Debt backed by specific collateral. | 2 |
+| **Unsecured debt** | Debt with only a general claim on the company. | 2 |
+| **Collateral** | Assets pledged to lenders (aircraft, slots, loyalty programme). | 2 |
+| **Unencumbered assets** | Assets not already pledged, which are available to secure new borrowing. | 2 |
+| **Equipment notes / EETC** | Debt secured by aircraft. EETC = Enhanced Equipment Trust Certificate. | 2 |
+| **Convertible notes** | Bonds that can be converted into shares. Until then, they're debt with principal due at maturity. | 2 |
+| **Fixed rate** | Interest rate set until maturity. | 2 |
+| **Floating rate** | Benchmark + margin, reset periodically. | 2 |
+| **SOFR** | Secured Overnight Financing Rate, the main US floating-rate benchmark (it replaced LIBOR). | 2 |
+| **Margin** | The fixed spread added to a floating benchmark in a loan. | 2 |
+| **Credit spread** | Extra yield over a near risk-free benchmark, compensating for default risk. | 2 |
+| **Treasury yield** | Yield on US government debt, used as a near risk-free benchmark. | 2 |
+| **Covenant** | A promise in a loan agreement. | 2 |
+| **Maintenance covenant** | Tested regularly (e.g. minimum liquidity every quarter). | 2 |
+| **Incurrence covenant** | Tested only when the company takes an action (e.g. issuing debt). | 2 |
+| **Event of default** | A contractual trigger (missed payment, covenant breach) that gives lenders remedies. | 2 |
+| **Acceleration** | Lenders demanding immediate repayment after a default. | 2 |
+| **Cross-default** | A default on one debt triggering default on others. | 2 |
+| **Liquidity risk** | Risk of not having enough cash or funding for obligations as they fall due. | 2 |
+| **Refinancing risk** | Risk that maturing debt can't be replaced, or only on much worse terms. | 2 |
+| **Finance lease** | A lease that is economically close to a debt-financed purchase. | 2 |
+| **Operating lease** | A lease for part of an asset's life. Single lease cost in operating expenses. | 2 |
+| **ASC 842** | The US GAAP lease standard that puts most leases on the balance sheet (since 2019). | 2 |
+| **Undiscounted lease payments** | The actual future cash payments under leases. | 2 |
+| **Imputed interest** | The difference between undiscounted lease payments and their present value. | 2 |
+| **Present value (PV)** | Today's value of future cash flows, discounted at an interest rate. | 2 |
+| **Sale-leaseback** | Selling an asset and leasing it back: cash today, lease obligations later. | 2 |
+| **Lease-adjusted leverage** | Leverage measured with lease liabilities added to debt. | 2 |
+
 ## Data sources and technical terms
 
 | Term | Meaning | Phase |
@@ -48,3 +112,7 @@ first taught.
 | **Editable install (`pip install -e`)** | Installs the project so code changes take effect without reinstalling. | 0 |
 | **pytest** | Python testing framework that runs the `test_*.py` files. | 0 |
 | **Pydantic** | A library that validates data against type definitions. | 0 |
+| **Long format** | One row per individual value, each carrying its own metadata (period, unit, source). | 1 |
+| **Decimal** | Python's exact decimal number type, used for money instead of binary floats. | 1 |
+| **Normalization** | Converting values to a common unit (here USD millions) while keeping the originals. | 1 |
+| **Enum** | A fixed list of allowed values, e.g. the permitted scales. | 1 |

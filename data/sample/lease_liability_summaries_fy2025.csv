@@ -1,0 +1,5 @@
+company_id,as_of_date,scale,currency,filing_date,source,notes,lease_type,imputed_interest,present_value
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,400,1700
+ALPHA,2025-12-31,millions,USD,2026-02-12,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,100,400
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,operating,180000,820000
+BETA,2025-12-31,thousands,USD,2026-03-02,"Illustrative fictional data, manually entered (Phase 2 sample)",,finance,50000,200000
