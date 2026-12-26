@@ -60,7 +60,8 @@ class Dataset:
     facts: tuple[NormalizedFact, ...]
     maturities: tuple[DebtMaturityEntry, ...]
     instruments: tuple[DebtInstrument, ...]
-    facilities: tuple[CreditFacility, ...]
+    # None = facility data not collected (insufficient data); () = none exist.
+    facilities: tuple[CreditFacility, ...] | None
     lease_maturities: tuple[LeaseMaturityEntry, ...]
     is_fictional: bool
     note: str
@@ -176,8 +177,9 @@ def analyse_company(
     metrics_config: MetricsConfig = MetricsConfig(),
 ) -> CompanyAnalysis:
     as_of = dataset.as_of_date
-    inputs = build_company_inputs(list(dataset.facts), company_id, as_of,
-                                  list(dataset.maturities), list(dataset.facilities))
+    inputs = build_company_inputs(
+        list(dataset.facts), company_id, as_of, list(dataset.maturities),
+        None if dataset.facilities is None else list(dataset.facilities))
     metrics = compute_company_metrics(inputs, metrics_config)
     liquidity = metrics["available_liquidity"].value
     has_instruments = any(i.company_id == company_id and i.as_of_date == as_of

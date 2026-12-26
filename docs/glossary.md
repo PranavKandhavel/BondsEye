@@ -149,6 +149,16 @@ first taught.
 | **Ranked review list** | Companies ordered by how urgently they deserve analyst attention. | 7 |
 | **Executive summary** | The conclusion and its main reasons, first, in a few sentences. | 8 |
 | **Data as-of date** | The balance sheet date the figures describe. Always shown next to results. | 8 |
+| **Backtest** | Running the model as if at a past date, using only information public then, and comparing its output with what happened later. | 9 |
+| **Point-in-time data** | Data exactly as it was known on a given date, including values later revised. | 9 |
+| **Look-ahead bias** | Accidentally using information that wasn't yet available at the analysis date. It makes a backtest look better than it really is. | 9 |
+| **Information cutoff** | The date after which nothing may be used as an input in a backtest. | 9 |
+| **Hindsight bias** | Designing rules or choosing cases because you already know the outcome. | 9 |
+| **Base rate** | How often an event happens in the population, e.g. how many flagged airlines did *not* fail. Needed to judge a warning signal. | 9 |
+| **Robustness / sensitivity check** | Re-running with changed assumptions to see whether the conclusion survives. | 9 |
+| **Manifest** | A record of every input, configuration and result of a run, so it can be reproduced and audited. | 9 |
+| **Fingerprint (hash)** | A SHA-256 of the run's inputs and results. Identical runs give identical fingerprints. | 9 |
+| **Data lineage** | The traceable path from a displayed number back to its source document. | 10 |
 
 ## Data sources and technical terms
 

@@ -1,12 +1,12 @@
 # Methodology
 
-This document describes the calculations **implemented** as of Phase 8. Code:
+This document describes the calculations **implemented** as of Phase 10. Code:
 `src/debtwall/metrics/` (calculations), `src/debtwall/ingestion/` (source
 data selection, section 8), `src/debtwall/rates/` (benchmarks and scenario
 rates, section 9), `src/debtwall/stress_testing/` (section 10),
 `src/debtwall/risk/` (screening labels, section 11) and
 `src/debtwall/analysis.py` (orchestration for the dashboard and reports,
-section 12). Every assumption is also listed in
+section 12) and `src/debtwall/backtest/` (section 13). Every assumption is also listed in
 `docs/assumptions_and_limitations.md`.
 
 ## 1. General rules
@@ -417,3 +417,22 @@ config/*.toml ──────────────────────
   FRED data is wired in.
 - Rounding happens only for display (`reporting/formatting.py`), half up.
   Missing values are shown as "—" or as their status, never as 0.
+
+## 13. Point-in-time backtest (Phase 9)
+
+Code: `src/debtwall/backtest/`. Spec: `config/backtests/<name>.toml`. Results
+are recorded in `docs/backtest_findings.md`.
+
+| Step | Rule |
+|---|---|
+| Select | `ingestion.point_in_time`: for each fact, the latest filing dated **on or before** the cutoff (section 8) |
+| Period | `period_end` = the latest annual period whose 10-K was filed by the cutoff (for Spirit at 2023-12-31, that's FY2022) |
+| Guard | `check_point_in_time`: any record filed, or benchmark observed, after the cutoff → `LookAheadError`. A benchmark vintage published after the cutoff → warning. An illustrative benchmark → the run is marked **invalid** |
+| Analyse | The same `analysis.analyse_company` as the dashboard: no special backtest formulas |
+| Record | `manifest.json`: every input (value, accession, filing date, validation status), config SHA-256 hashes, benchmarks with vintage, results, git commit |
+| Fingerprint | SHA-256 of the canonical JSON of {spec, config hashes, inputs, benchmarks, results}. Same inputs → same fingerprint (tested). The git commit is recorded but excluded from the fingerprint |
+| Outcome | Kept in a separate file. `run_backtest` has no outcome parameter, and the runner module never imports the outcome module (tested). `compare_with_outcome` runs afterwards and requires the event date to be after the cutoff |
+| Robustness | Thresholds scaled ×0.8 / ×1.0 / ×1.2 ("lower is worse" multiplied, "higher is worse" divided); cash buffer; spread. A label that changes is reported as dependent on that assumption |
+
+Wording rule: a flag before the event means "warning indicators were visible
+in public data", never "the model predicted the event".

@@ -1,0 +1,15 @@
+# Spirit Airlines point-in-time backtest (CLAUDE.md section 7).
+#
+# The model may use ONLY information public on or before `cutoff`.
+# The later outcome lives in a SEPARATE file (spirit_2023_outcome.toml) that
+# the backtest runner never reads.
+
+[backtest]
+name = "spirit_2023"
+company_id = "SPIRIT"
+cutoff = 2023-12-31
+# The latest ANNUAL statements public at the cutoff: FY2022 (10-K filed early 2023).
+# FY2023 results were filed in 2024 and are therefore invisible to this test.
+period_end = 2022-12-31
+horizon_years = 1
+description = "What would the screen have shown on 31 Dec 2023, using only filings and market data public by then?"

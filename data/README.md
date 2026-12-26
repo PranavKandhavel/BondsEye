@@ -20,3 +20,9 @@ Local data used by Debt Wall Radar. No real company data exists yet.
   filing/publication date, unit and currency.
 - **No invented values.** A missing value stays missing. It is never silently zero.
 - Folders are created when the first phase that needs them is built.
+
+## Backtest manifests (Phase 9)
+
+`data/backtests/<name>/manifest.json` is written by `scripts/run_backtest.py`.
+It is small, human-readable and **committed**: it is the reproducibility
+record (inputs with accession numbers, config hashes, results, fingerprint).

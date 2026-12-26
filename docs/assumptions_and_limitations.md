@@ -1,7 +1,7 @@
 # Assumptions and limitations
 
 Each item states what is assumed, where it's set, and what it can get wrong.
-This covers what's implemented up to **Phase 8**. Earlier-phase limitations are
+This covers what's implemented up to **Phase 10**. Earlier-phase limitations are
 also covered in `docs/methodology.md` and the learning notes.
 
 ## A. Scenario assumptions (all editable in `config/refinancing_scenarios.toml`)
@@ -102,3 +102,20 @@ If they ever are, that has to be disclosed alongside the backtest (CLAUDE.md sec
   and FRED benchmarks (Phase 5) aren't yet connected to the dashboard.
 - Benchmarks in the dashboard are illustrative inputs typed in by the user.
 - Sample reports in `docs/sample_reports/` describe fictional companies.
+
+## H. Backtest limitations (Phase 9)
+
+- **Not yet run on real data.** See the status in `docs/backtest_findings.md`.
+- **Stale information by design.** Annual figures only: at a 31 Dec 2023
+  cutoff the model sees FY2022 figures, which are 12 months old. Deterioration
+  visible in the 2023 10-Qs is missed until LTM figures are implemented.
+- **One case is not a validation.** There's no base rate of false positives.
+  Thresholds weren't tuned to the outcome, but the project was designed
+  knowing that Spirit later failed. That knowledge could have shaped which
+  measures were chosen (a subtle form of hindsight). Disclose it.
+- **Manual extraction risk.** Debt maturity tables and facilities are typed in
+  by a person. Each must be verified against the filing and logged.
+- **Ticker and identity.** Spirit's ticker may have changed after its
+  restructuring, so everything is keyed on CIK, which must be verified first.
+- **Market data vintages.** Treasury yields are rarely revised, but the
+  backtest still fetches the vintage as of the cutoff.

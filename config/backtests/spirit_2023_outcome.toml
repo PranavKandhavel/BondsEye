@@ -1,0 +1,9 @@
+# OUTCOME, NOT A MODEL INPUT. Read only by the outcome comparison, after the run.
+# Verify the date and cite the primary source before relying on it.
+
+[outcome]
+company_id = "SPIRIT"
+event = "Chapter 11 bankruptcy filing"
+event_date = 2024-11-18
+validation_status = "unverified"
+source = "TO CITE: Spirit Airlines Form 8-K reporting the Chapter 11 filing (accession number and URL)."

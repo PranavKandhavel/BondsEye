@@ -15,15 +15,15 @@ An explainable screening tool for airline **debt maturities** and
 
 ## Current status
 
-**Phases 0–3 are complete** (project setup; accounting foundations and
-validated sample data; debt, lease and credit-facility data models; financial
-metrics engine). **Phases 4–8** are implemented and tested: SEC ingestion,
-FRED benchmarks and refinancing scenarios, the stress-testing engine,
-rule-based screening labels, and the Streamlit dashboard with one-page
-analysis notes. The SEC and FRED clients have only been tested with simulated
-responses; running them live needs `SEC_USER_AGENT` and `FRED_API_KEY` in
-`.env`. **The dashboard currently shows the fictional sample only**, with
-illustrative benchmarks. The Spirit backtest (Phase 9) is not built yet.
+**All ten phases are built and tested** (see `CLAUDE.md` section 8). Status
+in plain words:
+
+| Area | Status |
+|---|---|
+| Metrics, scenarios, stress test, risk labels, dashboard, reports | Done, tested on the fictional sample |
+| SEC and FRED clients | Tested with simulated responses; **not yet run live**: needs `SEC_USER_AGENT` and `FRED_API_KEY` in `.env` |
+| Dashboard data | **Fictional sample only**, with illustrative benchmarks |
+| Spirit Airlines backtest (cutoff 2023-12-31) | Machinery built and tested end to end on synthetic filings; **real run pending** manual extraction of the FY2022 maturity table. See `docs/backtest_findings.md` |
 
 What exists today:
 
@@ -55,6 +55,10 @@ What exists today:
   `config/risk_thresholds.toml`
 - Streamlit dashboard (`app/`) and one-page HTML company notes
   (`src/debtwall/reporting/`; samples in `docs/sample_reports/`)
+- Point-in-time backtesting with a look-ahead guard, reproducible manifests,
+  robustness checks and a separate outcome comparison (`src/debtwall/backtest/`)
+- End-to-end and dashboard tests (`tests/integration/`), plus a demo checklist
+  (`scripts/demo_check.py`)
 - Sample datasets for two **fictional** airlines (`data/sample/`)
 - Unit tests (`tests/unit/`), data dictionary, glossary and learning notes (`docs/`)
 
@@ -65,6 +69,7 @@ python scripts/validate_sample.py
 python scripts/run_stress.py      # stress scenarios on the fictional sample (illustrative rates)
 python scripts/generate_reports.py   # one-page notes -> docs/sample_reports/
 streamlit run app/dashboard.py    # the dashboard (opens in your browser)
+python scripts/demo_check.py      # PASS/FAIL checklist before a demo
 ```
 
 ## Setup (Windows, PowerShell)
@@ -114,6 +119,30 @@ Requires `FRED_API_KEY` in `.env` (free from FRED). Then:
 python scripts/fetch_fred.py --as-of 2023-12-31 --vintage   # as published on that date
 ```
 
+## Spirit Airlines backtest (Phase 9)
+
+Follow `docs/backtest_findings.md` section 2 (credentials, CIK verification,
+SEC ingestion, manual entry and verification of the FY2022 maturity table and
+facilities), then:
+
+```powershell
+python scripts/run_backtest.py                    # writes data/backtests/spirit_2023/manifest.json
+python scripts/run_backtest.py --compare-outcome  # only after recording the result
+```
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| `docs/architecture.md` | Components, data flow, design rules |
+| `docs/methodology.md` | Every formula and rule |
+| `docs/assumptions_and_limitations.md` | Every assumption, and what it can get wrong |
+| `docs/data_dictionary.md`, `docs/glossary.md` | Fields and terms |
+| `docs/sources_and_extraction.md` | SEC data handling |
+| `docs/backtest_findings.md` | Spirit backtest design and (pending) results |
+| `docs/interview_guide.md` | Pitch, walkthrough, Q&A, resume bullets |
+| `docs/learning_notes/phase_N.md` | Study notes for each phase |
+
 ## Project layout
 
 ```text
@@ -129,12 +158,13 @@ src/debtwall/
   risk/             screening rules, labels with drivers, review ranking
   reporting/        display formatting and the one-page HTML note
   analysis.py       runs metrics -> rates -> stress -> risk for the UI and reports
+  backtest/         point-in-time runner, outcome comparison, robustness checks
 app/                Streamlit dashboard (dashboard.py) and Plotly charts (charts.py)
   config.py         settings from .env
-config/             analyst assumptions (refinancing_scenarios.toml, risk_thresholds.toml)
+config/             analyst assumptions (scenarios, risk thresholds, backtests/)
 scripts/            runnable helpers (validate_sample.py, run_stress.py, fetch_fred.py, ...)
 tests/unit/         fast, isolated tests
-tests/integration/  dashboard smoke test
+tests/integration/  end-to-end and dashboard tests
 data/sample/        small fictional dataset (committed)
 data/               see data/README.md (raw downloads not committed)
 docs/               data dictionary, glossary, learning notes
