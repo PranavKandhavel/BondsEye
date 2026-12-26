@@ -11,8 +11,27 @@ import json
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Protocol
 
-from debtwall.data_sources.sec_client import SecClient, SecResponse
+
+class RawResponse(Protocol):
+    """What any source client returns: SecResponse and FredResponse both fit.
+
+    `url` must never contain a secret (e.g. an API key): it is written to disk.
+    """
+
+    @property
+    def url(self) -> str: ...
+    @property
+    def status_code(self) -> int: ...
+    @property
+    def content(self) -> bytes: ...
+    @property
+    def retrieved_at(self) -> datetime: ...
+
+
+class RawClient(Protocol):
+    def get(self, url: str) -> RawResponse: ...
 
 METADATA_SUFFIX = ".meta.json"
 
@@ -35,13 +54,16 @@ def _sha256(content: bytes) -> str:
 
 
 class RawStore:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, source: str = "sec") -> None:
+        # One store per source keeps SEC and FRED downloads in separate folders:
+        # data/raw/sec/..., data/raw/fred/...
         self.root = root
+        self.source = source
 
     def _folder(self, dataset: str, key: str) -> Path:
-        return self.root / "sec" / dataset / key
+        return self.root / self.source / dataset / key
 
-    def save(self, response: SecResponse, dataset: str, key: str) -> RawRecord:
+    def save(self, response: RawResponse, dataset: str, key: str) -> RawRecord:
         folder = self._folder(dataset, key)
         folder.mkdir(parents=True, exist_ok=True)
         stamp = response.retrieved_at.strftime("%Y%m%dT%H%M%S%fZ")
@@ -92,7 +114,7 @@ class RawStore:
 
 
 def fetch_with_cache(
-    client: SecClient,
+    client: RawClient,
     store: RawStore,
     url: str,
     dataset: str,

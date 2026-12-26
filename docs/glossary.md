@@ -115,6 +115,29 @@ first taught.
 | **Peak-year share** | Largest single-year maturity (years 1–5) ÷ total scheduled maturities. | 3 |
 | **Not meaningful (n.m.)** | Inputs exist but the ratio has no sensible value (e.g. negative EBITDA). | 3 |
 | **Insufficient data** | A required input is missing, so no value is calculated. | 3 |
+| **Benchmark rate** | A market reference rate with (almost) no company credit risk, e.g. a Treasury yield or SOFR. One component of a borrowing rate, never the whole rate. | 5 |
+| **Treasury yield (constant maturity)** | The yield on US government debt of a fixed tenor, e.g. 5 years (FRED `DGS5`). | 5 |
+| **Tenor** | The length of time until a loan or bond matures. Benchmarks should match the tenor of the debt. | 5 |
+| **SOFR** | Secured Overnight Financing Rate: the overnight rate for cash borrowed against Treasuries. The main US floating-rate benchmark. | 5 |
+| **Term SOFR** | A forward-looking 1-, 3-, 6- or 12-month version of SOFR that most loans actually reset against. | 5 |
+| **Federal funds rate** | The overnight rate between banks, steered by Fed policy. Context only, not a refinancing benchmark. | 5 |
+| **Credit spread** | The extra yield over the benchmark that lenders demand for a borrower's default risk, seniority and liquidity. | 5 |
+| **Basis point (bp)** | 0.01 percentage point. 450 bps = 4.50%. | 5 |
+| **Option-adjusted spread (OAS)** | A bond index's average spread over Treasuries, adjusted for embedded options. Used as a reference for spread assumptions. | 5 |
+| **Indicative refinancing rate** | (Benchmark + shift) + credit spread: a scenario estimate of the rate on new debt. Not a quote. | 5 |
+| **Scenario** | A named set of assumptions (benchmark shift, spread, refinance share), e.g. base / optimistic / adverse. | 5 |
+| **Vintage (data)** | The version of a data series as published on a given date. Later vintages may include revisions. | 5 |
+| **Refinance share** | The share of maturing debt that lenders are assumed to refinance. The rest must be repaid from liquidity. It models refinancing *availability*. | 5 |
+| **Stress test** | Recalculating results under adverse assumptions to see how much they change. | 6 |
+| **Incremental interest** | Stressed annual interest − current annual interest. | 6 |
+| **Refinancing effect** | Refinanced amount × (new rate − old rate). | 6 |
+| **Floating repricing effect** | The change in interest on floating debt that does *not* mature, because its benchmark moved. | 6 |
+| **Repayment effect** | The interest saved on maturing debt repaid from cash instead of refinanced (negative). | 6 |
+| **Run-rate** | An annualized figure that assumes current conditions persist for a full year. Not a forecast. | 6 |
+| **Stressed interest coverage** | EBIT ÷ (reported interest expense + incremental interest). Not meaningful when EBIT ≤ 0. | 6 |
+| **Sensitivity analysis** | Re-running a calculation over a range of assumption values to see which assumptions drive the answer. | 6 |
+| **Break-even refinancing rate** | The new debt rate at which stressed coverage falls to a chosen target. | 6 |
+| **Implied average interest rate** | Interest expense ÷ total borrowings: an estimate of the average rate when instrument terms are unknown. | 6 |
 
 ## Data sources and technical terms
 
@@ -161,3 +184,7 @@ first taught.
 | **SHA-256 checksum** | A fingerprint of a file's bytes. Any change to the file changes it. | 4 |
 | **Mock transport** | A fake HTTP layer used in tests, so no real network calls are made. | 4 |
 | **Round half up / banker's rounding** | Two rounding rules: 1.625 → 1.63 (half up) vs 1.62 (half to even, Python's Decimal default). | 3 |
+| **FRED** | Federal Reserve Economic Data, from the St. Louis Fed: a free database of economic series with an API. | 5 |
+| **ALFRED** | Archival FRED: past vintages of FRED series, used for point-in-time data. | 5 |
+| **API key** | A secret token identifying an API user. Kept in `.env`, sent with requests, never logged or saved. | 5 |
+| **TOML** | A simple configuration file format (`key = value`), read with Python's built-in `tomllib`. | 5 |

@@ -18,10 +18,12 @@ An explainable screening tool for airline **debt maturities** and
 **Phases 0–3 are complete** (project setup; accounting foundations and
 validated sample data; debt, lease and credit-facility data models; financial
 metrics engine). **Phase 4** (SEC data ingestion) is implemented and tested
-offline with simulated SEC responses. It hasn't yet been run against the live
-SEC, because that needs your `SEC_USER_AGENT` in `.env`. There is no FRED data,
-stress testing, risk labelling or dashboard yet. Those
-arrive in later phases (see `CLAUDE.md`, section 8).
+offline with simulated SEC responses. **Phases 5–6** (FRED benchmark rates and
+refinancing scenarios; the refinancing stress-testing engine) are implemented
+and tested. The FRED client has only been tested with simulated responses,
+because running it live needs your `FRED_API_KEY`. Neither the SEC nor the FRED
+client has been run against the live service yet. There is no risk labelling
+or dashboard yet. Those arrive in later phases (see `CLAUDE.md`, section 8).
 
 What exists today:
 
@@ -40,6 +42,13 @@ What exists today:
   tag mapping, extraction with full provenance, point-in-time selection, and a
   manual verification workflow (`src/debtwall/data_sources/`,
   `src/debtwall/ingestion/`). See `docs/sources_and_extraction.md`
+- FRED client and benchmark registry; scenario rates as benchmark + shift +
+  credit spread, with editable assumptions in `config/refinancing_scenarios.toml`
+  (`src/debtwall/rates/`)
+- Refinancing stress test across the whole debt portfolio (instrument-level,
+  with a schedule-level fallback), sensitivity grid and break-even rate
+  (`src/debtwall/stress_testing/`). Assumptions are listed in
+  `docs/assumptions_and_limitations.md`
 - Sample datasets for two **fictional** airlines (`data/sample/`)
 - Unit tests (`tests/unit/`), data dictionary, glossary and learning notes (`docs/`)
 
@@ -47,6 +56,7 @@ Try it:
 
 ```powershell
 python scripts/validate_sample.py
+python scripts/run_stress.py      # stress scenarios on the fictional sample (illustrative rates)
 ```
 
 ## Setup (Windows, PowerShell)
@@ -88,18 +98,29 @@ python scripts/sec_report.py --company SPIRIT --period-end 2022-12-31 --cutoff 2
 Verify material figures by adding rows to `data/verification/verification_log.csv`.
 Enter items Company Facts lacks in `data/manual/`.
 
+## FRED benchmark rates (Phase 5)
+
+Requires `FRED_API_KEY` in `.env` (free from FRED). Then:
+
+```powershell
+python scripts/fetch_fred.py --as-of 2023-12-31 --vintage   # as published on that date
+```
+
 ## Project layout
 
 ```text
 src/debtwall/
   models/           validated data structures (facts, debt, provenance, registry, verification)
-  data_sources/     SEC EDGAR client
+  data_sources/     SEC EDGAR and FRED clients
   ingestion/        CSV loading, raw storage, XBRL extraction, point-in-time selection
   normalization/    unit conversion to USD millions
   quality/          data-quality checks (flag, never fix)
   metrics/          financial ratios (pure functions returning MetricResult)
+  rates/            benchmark registry, benchmark selection, scenario rates
+  stress_testing/   refinancing stress engine, sensitivity, break-even
   config.py         settings from .env
-scripts/            runnable helpers (validate_sample.py)
+config/             analyst assumptions (refinancing_scenarios.toml)
+scripts/            runnable helpers (validate_sample.py, run_stress.py, fetch_fred.py, ...)
 tests/unit/         fast, isolated tests
 data/sample/        small fictional dataset (committed)
 data/               see data/README.md (raw downloads not committed)

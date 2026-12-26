@@ -72,3 +72,17 @@ def require_sec_user_agent(settings: Settings) -> str:
             "SEC_USER_AGENT must include a contact email address, as SEC guidance requires."
         )
     return user_agent
+
+
+def require_fred_api_key(settings: Settings) -> str:
+    """Return the FRED API key, or stop with a clear message.
+
+    The key is a secret: callers must never log it or store it in a URL that
+    is written to disk (the FRED client redacts it before saving metadata).
+    """
+    if settings.fred_api_key is None:
+        raise MissingConfigurationError(
+            "FRED_API_KEY is not set. Get a free key at "
+            "https://fred.stlouisfed.org/docs/api/api_key.html and put it in .env."
+        )
+    return settings.fred_api_key.get_secret_value()

@@ -1,0 +1,56 @@
+# Refinancing scenarios used by the stress-testing engine (Phase 6).
+#
+# EVERY NUMBER HERE IS AN ASSUMPTION, NOT AN OBSERVATION.
+# Indicative refinancing rate = (benchmark + benchmark_shift_bps) + spread_bps
+# 100 bps = 1.00 percentage point.
+#
+# These defaults were chosen WITHOUT looking at any company's outcome
+# (including Spirit's 2024 bankruptcy) and must not be tuned to it.
+# See docs/assumptions_and_limitations.md.
+
+[benchmark]
+# New debt is assumed to be 5-year fixed-rate notes, so the benchmark is the
+# 5-year Treasury yield (tenor matching). Change both together.
+fixed_rate_series = "DGS5"
+# Existing floating-rate loans reset against SOFR (+ their contractual margin).
+floating_rate_series = "SOFR"
+# Refuse a benchmark observation older than this many days before the as-of date.
+max_staleness_days = 7
+
+[[scenarios]]
+name = "optimistic"
+description = "Rates ease and the company borrows at a moderate high-yield spread."
+benchmark_shift_bps = -50
+spread_bps = 300
+refinance_share = 1.0
+basis = "analyst_assumption"
+rationale = "Illustrative lower end of a broad high-yield spread range; all maturities refinanced."
+
+[[scenarios]]
+name = "base"
+description = "Rates unchanged; a mid-range high-yield spread; all maturities refinanced."
+benchmark_shift_bps = 0
+spread_bps = 450
+refinance_share = 1.0
+basis = "analyst_assumption"
+rationale = "Illustrative middle of a broad high-yield spread range. Not company-specific."
+
+[[scenarios]]
+name = "adverse"
+description = "Rates rise, spreads widen and lenders refinance only half of what matures."
+benchmark_shift_bps = 100
+spread_bps = 750
+refinance_share = 0.5
+basis = "analyst_assumption"
+rationale = "Illustrative stressed spread for a weak issuer; partial market access tests liquidity."
+
+# Optional company-specific spreads override the scenario spread above.
+# A non-analyst basis MUST cite evidence (source and date). Example (commented out):
+#
+# [[company_spreads]]
+# company_id = "ALPHA"
+# scenario = "base"
+# spread_bps = 380
+# basis = "company_evidence"
+# rationale = "Alpha's most recent unsecured notes priced at about this spread."
+# evidence = "8-K filed YYYY-MM-DD, accession 0000000000-YY-NNNNNN"

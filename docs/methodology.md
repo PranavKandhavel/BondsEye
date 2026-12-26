@@ -1,9 +1,11 @@
 # Methodology
 
-This document describes the calculations **implemented** as of Phase 4. Code:
-`src/debtwall/metrics/` (calculations) and `src/debtwall/ingestion/` (source
-data selection, section 8). Stress testing (Phase 6) and risk labels (Phase 7)
-aren't implemented yet.
+This document describes the calculations **implemented** as of Phase 6. Code:
+`src/debtwall/metrics/` (calculations), `src/debtwall/ingestion/` (source
+data selection, section 8), `src/debtwall/rates/` (benchmarks and scenario
+rates, section 9) and `src/debtwall/stress_testing/` (section 10). Risk labels
+(Phase 7) aren't implemented yet. Every assumption is also listed in
+`docs/assumptions_and_limitations.md`.
 
 ## 1. General rules
 
@@ -181,3 +183,154 @@ Details: `docs/sources_and_extraction.md`.
   used automatically.
 - **No tag ≠ zero:** a metric without an accepted tag is missing until a
   person records a value manually, with a reason.
+
+## 9. Benchmark rates and scenario rates (Phase 5)
+
+Code: `src/debtwall/rates/`, `src/debtwall/data_sources/fred_client.py`.
+Configuration: `config/refinancing_scenarios.toml`.
+
+### Indicative refinancing rate
+
+In words: the rate a company might pay on **new** debt is a risk-free market
+rate for the same length of time, plus the extra yield lenders demand for this
+company's credit risk.
+
+```
+indicative refinancing rate (%) = (benchmark % + benchmark shift bps / 100) + spread bps / 100
+```
+
+| Component | Source | Unit | Example |
+|---|---|---|---|
+| Benchmark | FRED series selected in config (default `DGS5`, the 5-year Treasury) | % | 3.84 |
+| Benchmark shift | Scenario assumption | bps | +100 |
+| Credit spread | Scenario assumption, or a company-specific override with cited evidence | bps | 750 |
+| Result | Calculated | % | (3.84 + 1.00) + 7.50 = **12.34** |
+
+- **Tenor matching:** new debt is assumed to be 5-year fixed-rate notes, so the
+  5-year Treasury is the benchmark. Change both together.
+- **Floating-rate benchmark:** existing floating debt resets against `SOFR`
+  plus its contractual margin. The scenario shift is also applied to SOFR.
+- **Benchmark selection at a date:** the latest non-missing observation dated
+  on or before the as-of date. FRED's "." (no observation) is skipped, never
+  read as zero. An observation more than `max_staleness_days` (default 7) old
+  is refused.
+- **Point in time:** observations dated after the as-of date are ignored. A
+  value from a vintage published after the as-of date is used but flagged.
+  For strict backtests, fetch with `--vintage` (FRED real-time period).
+- **Negative stressed benchmark:** refused with an error, not floored at zero.
+- **Spread basis:** every spread is labelled `analyst_assumption`,
+  `market_index_reference` or `company_evidence`. The last two must cite a
+  source and date.
+- **Registry:** only registered series can be benchmarks. `DFF` (fed funds)
+  and the ICE BofA spread indices are refused as benchmarks.
+
+## 10. Refinancing stress test (Phase 6)
+
+Code: `src/debtwall/stress_testing/engine.py`, `sensitivity.py`.
+
+### Question answered
+
+"If the debt maturing within the horizon must be refinanced under this
+scenario, how much does annual interest cost change, and can operating
+earnings and liquidity still carry it?"
+
+### Instrument-level method (preferred)
+
+For each debt instrument (USD millions):
+
+| Quantity | Formula |
+|---|---|
+| Maturing (M) | repayments in buckets year 1..H (H = horizon, 1–5) |
+| Refinanced | M × refinance share |
+| Repaid from liquidity | M − refinanced |
+| Remaining (R) | principal − M |
+| Current rate | fixed coupon; or SOFR + margin for floating debt |
+| Stressed existing rate | fixed coupon (unchanged); or SOFR + shift + margin |
+| Current interest | principal × current rate |
+| Stressed interest | R × stressed existing rate + refinanced × new debt rate |
+
+The change splits into three effects that always add up:
+
+```
+incremental interest = refinancing effect        refinanced × (new rate − current rate)
+                     + floating repricing effect R × (stressed existing rate − current rate)
+                     + repayment effect          − repaid × current rate
+```
+
+Worked example (illustrative, from `tests/unit/test_stress_engine.py`).
+Here SOFR is 5%, the shift is +100 bps, the new debt rate is 9% and 100% of
+maturities are refinanced:
+
+| Instrument | Principal | Maturing | Current | Stressed | Δ |
+|---|---|---|---|---|---|
+| F: fixed 5%, bullet year 1 | 1,000 | 1,000 | 50 | 1,000 × 9% = 90 | +40 |
+| L: SOFR + 3%, 100 due year 1 | 500 | 100 | 500 × 8% = 40 | 400 × 9% + 100 × 9% = 45 | +5 |
+| N: fixed 4%, bullet year 4 | 2,000 | 0 | 80 | 80 | 0 |
+| **Total** | | | **170** | **215** | **+45** |
+
+### Stressed interest expense and coverage
+
+```
+stressed interest expense   = REPORTED gross interest expense + incremental interest
+stressed interest coverage  = EBIT / stressed interest expense
+EBIT − stressed interest    (USD millions)
+liquidity after repayment   = available liquidity − principal repaid from liquidity
+```
+
+Example: (200 + 45) = 245. Coverage is 600 / 245 = 2.45×, down from 3.00×.
+
+- **Why add a change to the reported figure** instead of using our own coupon
+  total: reported interest expense includes items the instrument list does
+  not (amortized fees and discounts, finance-lease interest, capitalized
+  interest). Adding only the *change* keeps the definition consistent with
+  section 3 (gross interest expense).
+- **Reconciliation flag:** if the instrument coupon total differs from reported
+  interest expense by more than 20%, the result carries a warning.
+- **Operating loss:** if EBIT ≤ 0, stressed coverage is `not_meaningful`.
+  With a loss the ratio moves the wrong way: −50/180 = −0.28×, but −50/250 =
+  −0.20× looks better although more interest is owed. Use `EBIT − stressed
+  interest`, which always falls as interest rises. *Open question for review:*
+  the Phase 3 baseline `interest_coverage` still reports negative values (with
+  a warning). It is safe for a single company and period, but not for ranking
+  companies whose interest expense differs.
+- **Missing data:** instruments not collected, or a floating-rate instrument
+  with no floating benchmark → the whole result is `insufficient_data`. No
+  partial totals.
+- **Short-term borrowings** are not stressed unless entered as an instrument.
+  A warning is attached.
+
+### Schedule-level method (fallback)
+
+Used when only the 10-K maturity table is available (common with SEC data):
+
+```
+implied current rate = reported interest expense / total borrowings
+maturing             = maturities years 1..H + short-term borrowings   (as in section 2)
+```
+
+These are the same formulas with a single "portfolio" line. Known
+limitations, attached as warnings:
+- the rate is an estimate;
+- the fixed/floating mix is unknown, so floating repricing is not modelled;
+- carrying amounts are compared with face amounts.
+
+If maturities exceed total borrowings, the inputs are inconsistent and the
+result is `insufficient_data`.
+
+### Sensitivity and break-even
+
+- `sensitivity_grid`: re-runs the test for every (benchmark shift, spread)
+  pair. It reports stressed coverage and EBIT − stressed interest.
+- `break_even_refinancing_rate`: the new debt rate at which stressed coverage
+  equals a target. Stressed expense is linear in the rate r, so:
+  `r = 100 × (EBIT / target − reported − other) / refinanced total`, where
+  "other" is the part of the incremental interest that doesn't depend on r.
+  Example: target 2.0× → r = 100 × (300 − 200 + 54) / 1,100 = **14.00%**.
+  There is no answer if EBIT ≤ 0, if nothing is refinanced, or if coverage is
+  below the target even at 0%.
+
+### Run-rate, not forecast
+
+Results are an **annualized run-rate**: they assume all refinancing in the
+horizon has already happened, at today's EBIT. They are not next year's
+income statement.

@@ -8,7 +8,7 @@ Local data used by Debt Wall Radar. No real company data exists yet.
 | `reference/` | Company registry (`airlines.csv`): CIKs and their verification status | **Yes** |
 | `manual/` | Figures a person read from filings (items Company Facts lacks) | **Yes**. Human work |
 | `verification/` | `verification_log.csv`: verified / corrected / rejected decisions | **Yes**. Human work |
-| `raw/` | Unmodified source responses (SEC JSON), byte-for-byte, with `.meta.json` checksums | **No**. Large, and reproducible from the source |
+| `raw/` | Unmodified source responses (SEC JSON under `raw/sec/`, FRED JSON under `raw/fred/`), byte-for-byte, with `.meta.json` checksums | **No**. Large, and reproducible from the source |
 | `processed/sec/` | Facts extracted from `raw/` by `scripts/ingest_sec.py` | **No**. Rebuilt by the script |
 | `cache/` | Temporary HTTP cache | **No** |
 
