@@ -138,6 +138,17 @@ first taught.
 | **Sensitivity analysis** | Re-running a calculation over a range of assumption values to see which assumptions drive the answer. | 6 |
 | **Break-even refinancing rate** | The new debt rate at which stressed coverage falls to a chosen target. | 6 |
 | **Implied average interest rate** | Interest expense ÷ total borrowings: an estimate of the average rate when instrument terms are unknown. | 6 |
+| **Screening flag** | A rule-based signal that a company deserves closer review. Not a rating, and not a prediction. | 7 |
+| **Credit rating** | A formal opinion of creditworthiness from a rating agency (e.g. S&P, Moody's), using wide qualitative and quantitative analysis. This tool does not produce one. | 7 |
+| **Threshold** | The value at which a measure moves into a warning or risk band. Configurable and justified, never presented as a standard. | 7 |
+| **Calibration** | Choosing thresholds from data. Calibrating on the outcome you then claim to predict is circular. | 7 |
+| **False positive / false negative** | A flag on a company that turns out fine / no flag on a company that runs into trouble. | 7 |
+| **Risk driver** | The specific measure and value that caused a label, stated in a sentence. | 7 |
+| **Funding gap** | Principal that lenders won't refinance and liquidity can't cover. | 7 |
+| **Refinancing need vs lending suitability** | How much a company must borrow vs whether a lender should lend to it. A large need can mean either an opportunity or a risk. | 7 |
+| **Ranked review list** | Companies ordered by how urgently they deserve analyst attention. | 7 |
+| **Executive summary** | The conclusion and its main reasons, first, in a few sentences. | 8 |
+| **Data as-of date** | The balance sheet date the figures describe. Always shown next to results. | 8 |
 
 ## Data sources and technical terms
 
@@ -188,3 +199,7 @@ first taught.
 | **ALFRED** | Archival FRED: past vintages of FRED series, used for point-in-time data. | 5 |
 | **API key** | A secret token identifying an API user. Kept in `.env`, sent with requests, never logged or saved. | 5 |
 | **TOML** | A simple configuration file format (`key = value`), read with Python's built-in `tomllib`. | 5 |
+| **Streamlit** | A Python library that turns a script into an interactive web dashboard. | 8 |
+| **Plotly** | A Python charting library with interactive (hover, zoom) charts. | 8 |
+| **Jinja2** | A templating library that fills an HTML template with values. Used for the company note. | 8 |
+| **Orchestration layer** | Code that calls the calculation modules in order and hands results to the UI (`analysis.py`). | 8 |

@@ -1,7 +1,7 @@
 # Assumptions and limitations
 
 Each item states what is assumed, where it's set, and what it can get wrong.
-This covers what's implemented up to **Phase 6**. Earlier-phase limitations are
+This covers what's implemented up to **Phase 8**. Earlier-phase limitations are
 also covered in `docs/methodology.md` and the learning notes.
 
 ## A. Scenario assumptions (all editable in `config/refinancing_scenarios.toml`)
@@ -66,13 +66,39 @@ If they ever are, that has to be disclosed alongside the backtest (CLAUDE.md sec
   interest expense, and the engine flags this. That's a useful demonstration,
   not a target to fix.
 
-## E. Open questions for review
+## E. Screening thresholds (Phase 7, `config/risk_thresholds.toml`)
 
-1. The Phase 3 baseline `interest_coverage` reports negative values when EBIT
-   < 0. That's fine for one company in one period, but it can rank companies
-   backwards when their interest expense differs. Phase 6 treats *stressed*
-   coverage with EBIT ≤ 0 as not meaningful. Should the baseline do the same
-   before the Phase 7 risk rules use it?
-2. Should a minimum operating cash balance be subtracted in
-   `liquidity_after_repayment`? Airlines hold large cash balances for
-   operations and card-processor holdbacks.
+| Threshold | Default | What it can get wrong |
+|---|---|---|
+| Liquidity coverage Watch / At risk | 1.5× / 1.0× | It ignores the minimum operating cash an airline needs. Undrawn facilities may have conditions (covenants, borrowing bases) |
+| Stressed coverage Watch / At risk | 2.5× / 1.5× | It holds EBIT constant. One year's EBIT may be unusually good or bad |
+| Borrowings / EBITDA Watch / At risk | 4.0× / 6.0× | Leases are excluded, so lease-heavy airlines look less levered than they are |
+| Peak-year share Watch | 30% | Shares ignore size. The cap means concentration can only add a Watch |
+| Funding gap At risk | < 0 after a 0 buffer | **Buffer default is 0** (an open analyst choice). A real minimum cash level would make this stricter |
+| Large refinancing need | 500 USD m | An absolute size: a large airline almost always qualifies |
+
+- These are **analyst choices informed by general credit practice, not
+  standards**. Different banks use different levels.
+- They were **not calibrated to the Spirit outcome**. If they are changed
+  after seeing the backtest, the change has to be disclosed (Phase 9).
+- **False positives and negatives:** fixed thresholds flag a company at 0.99×
+  and not one at 1.01×. Always read the drivers and values, not only the label.
+- **Qualitative factors are absent:** management, fleet, labour, competition,
+  regulatory actions (e.g. a blocked merger), operational disruption, and the
+  willingness of lenders and lessors to support the company.
+
+## F. Decisions taken for earlier open questions (speedrun defaults, review them)
+
+1. *Negative EBIT and interest coverage.* The Phase 3 metric is unchanged.
+   The risk rule treats EBIT ≤ 0 as At risk directly and never uses the
+   negative ratio. The baseline ratio is still *displayed* with its warning.
+2. *Minimum cash buffer.* It's configurable as
+   `minimum_cash_buffer_usd_millions`, and is **0 by default**. Choosing a value
+   (e.g. a share of annual revenue) is an analyst decision still to be made.
+
+## G. Dashboard and report limitations (Phase 8)
+
+- Only the fictional sample dataset is wired in. Real SEC data (Phase 4 output)
+  and FRED benchmarks (Phase 5) aren't yet connected to the dashboard.
+- Benchmarks in the dashboard are illustrative inputs typed in by the user.
+- Sample reports in `docs/sample_reports/` describe fictional companies.

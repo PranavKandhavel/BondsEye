@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beta Air (fictional): debt wall screening note (2025-12-31)</title>
+<style>
+  :root { --ink:#191919; --ink2:#666666; --rule:#e7e7e7; --plane:#f9f9f9; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         max-width: 900px; margin: 24px auto; padding: 0 16px; line-height: 1.45; font-size: 14px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 22px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  .sub { color: var(--ink2); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-weight: 600; }
+  .banner { background: var(--plane); border: 1px solid var(--rule); border-radius: 6px;
+            padding: 10px 14px; margin: 12px 0; }
+  .fictional { border-color: #fbb315; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  .small { font-size: 12px; color: var(--ink2); }
+  ul { margin: 4px 0; padding-left: 20px; }
+  @media print { body { margin: 0; } }
+</style>
+</head>
+<body>
+<h1>Beta Air (fictional) — debt wall screening note</h1>
+<div class="sub">Data as of 2025-12-31 (balance sheet date) · filed 2026-03-02
+  · horizon 1 year(s) · generated 2026-12-26 10:32 UTC</div>
+
+<div class="banner fictional"><strong>Fictional data.</strong> This company and every figure are illustrative, manually entered sample data.</div>
+
+<div class="banner">
+  <span class="badge" style="background: #dc3c3d; color: #ffffff">✕ At risk</span>
+  &nbsp;<strong>Relationship view:</strong> Credit review first — Large refinancing need at a company with an At-risk flag: assess credit quality before any lending discussion.
+  <p style="margin: 8px 0 0">At risk — Available liquidity covers maturities within the horizon 0.31x, which is in the At-risk band (At risk below 1.00x; Watch below 1.50x). Operating loss (EBIT -50 USD m): earnings do not cover any interest, before or after the &#39;base&#39; refinancing scenario. Borrowings are 15.50x EBITDA, which is in the At-risk band (At risk above 6.00x; Watch above 4.00x). If lenders refinance only 50% of maturities (&#39;adverse&#39; scenario), liquidity left after repaying the rest is -200 USD m, which is in the At-risk band. The largest single year holds 39.3% of scheduled maturities (peak in year_1), which is in the Watch band.</p>
+  <p class="small" style="margin: 6px 0 0">Screening output from configurable rules. Not a credit rating, an investment recommendation, a lending decision or a prediction of default.</p>
+</div>
+
+<h2>1. Risk drivers (screening rules)</h2>
+<table>
+  <tr><th>Dimension</th><th>Label</th><th>Driver</th><th>Thresholds (configurable)</th></tr>
+  <tr><td>Liquidity</td>
+      <td><span class="badge" style="background: #dc3c3d; color: #ffffff">✕ At risk</span></td>
+      <td>Available liquidity covers maturities within the horizon 0.31x, which is in the At-risk band (At risk below 1.00x; Watch below 1.50x).</td><td class="small">At risk below 1.00x; Watch below 1.50x</td></tr>
+  <tr><td>Stressed coverage</td>
+      <td><span class="badge" style="background: #dc3c3d; color: #ffffff">✕ At risk</span></td>
+      <td>Operating loss (EBIT -50 USD m): earnings do not cover any interest, before or after the &#39;base&#39; refinancing scenario.</td><td class="small">At risk below 1.50x; Watch below 2.50x</td></tr>
+  <tr><td>Leverage</td>
+      <td><span class="badge" style="background: #dc3c3d; color: #ffffff">✕ At risk</span></td>
+      <td>Borrowings are 15.50x EBITDA, which is in the At-risk band (At risk above 6.00x; Watch above 4.00x).</td><td class="small">At risk above 6.00x; Watch above 4.00x</td></tr>
+  <tr><td>Concentration</td>
+      <td><span class="badge" style="background: #fbb315; color: #0b0b0b">⚠ Watch</span></td>
+      <td>The largest single year holds 39.3% of scheduled maturities (peak in year_1), which is in the Watch band.</td><td class="small">Watch above 30.0% (cannot raise At risk on its own)</td></tr>
+  <tr><td>Funding gap</td>
+      <td><span class="badge" style="background: #dc3c3d; color: #ffffff">✕ At risk</span></td>
+      <td>If lenders refinance only 50% of maturities (&#39;adverse&#39; scenario), liquidity left after repaying the rest is -200 USD m, which is in the At-risk band.</td><td class="small">At risk below 0 USD m</td></tr>
+</table>
+
+<h2>2. Reported position and metrics (USD millions)</h2>
+<table>
+  <tr><td>Available liquidity (USD m)</td><td class="num">400</td></tr>
+  <tr><td>Borrowings due within horizon (USD m)</td><td class="num">1,300</td></tr>
+  <tr><td>Liquidity coverage of maturities</td><td class="num">0.31x</td></tr>
+  <tr><td>Cash coverage of maturities</td><td class="num">0.31x</td></tr>
+  <tr><td>Interest coverage (reported, EBIT / gross interest)</td><td class="num">-0.28x</td></tr>
+  <tr><td>Total borrowings (USD m)</td><td class="num">3,100</td></tr>
+  <tr><td>Lease liabilities (USD m, shown separately)</td><td class="num">1,020</td></tr>
+  <tr><td>EBITDA (USD m)</td><td class="num">200</td></tr>
+  <tr><td>Borrowings / EBITDA</td><td class="num">15.50x</td></tr>
+  <tr><td>Free cash flow (USD m)</td><td class="num">insufficient data</td></tr>
+  <tr><td>Peak-year maturity share</td><td class="num">39.3%</td></tr>
+</table>
+<p class="small">Refinancing need: 1,300 USD m due within the horizon, 325.0% of available liquidity (large: threshold 500 USD m).</p>
+
+<h2>3. Maturity schedule (USD millions)</h2>
+<table>
+  <tr><th>Period after balance sheet date</th><th class="num">Debt principal (face)</th><th class="num">Lease payments (undiscounted)</th></tr>
+  <tr><td>Year 1</td><td class="num">1,200</td><td class="num">190</td></tr>
+  <tr><td>Year 2</td><td class="num">300</td><td class="num">180</td></tr>
+  <tr><td>Year 3</td><td class="num">600</td><td class="num">170</td></tr>
+  <tr><td>Year 4</td><td class="num">200</td><td class="num">155</td></tr>
+  <tr><td>Year 5</td><td class="num">400</td><td class="num">140</td></tr>
+  <tr><td>After year 5 (all years)</td><td class="num">350</td><td class="num">415</td></tr>
+</table>
+<p class="small">Borrowings and leases are shown separately: lease payments are not refinanced in debt markets in this model.</p>
+
+<h2>4. Refinancing scenarios (scenario outputs, annual run-rate)</h2>
+<table>
+  <tr><th>Scenario</th><th>New debt rate = benchmark + shift + spread</th><th class="num">Refinanced</th>
+      <th class="num">Δ interest</th><th class="num">Stressed coverage</th><th class="num">EBIT − stressed interest</th><th class="num">Liquidity after repayment</th></tr>
+  <tr><td>optimistic</td><td>3.80% -50 bps + 300 bps = 6.30%</td><td class="num">100%</td><td class="num">-29.1</td>
+      <td class="num">not meaningful</td><td class="num">-201</td><td class="num">400</td></tr>
+  <tr><td>base</td><td>3.80% +0 bps + 450 bps = 8.30%</td><td class="num">100%</td><td class="num">3.0</td>
+      <td class="num">not meaningful</td><td class="num">-233</td><td class="num">400</td></tr>
+  <tr><td>adverse</td><td>3.80% +100 bps + 750 bps = 12.30%</td><td class="num">50%</td><td class="num">-6.9</td>
+      <td class="num">not meaningful</td><td class="num">-223</td><td class="num">-200</td></tr>
+</table>
+<p class="small">Method: instrument level. Break-even (base scenario): EBIT is not positive: coverage is below any positive target at every rate.</p>
+
+<h2>5. Assumptions, sources and warnings</h2>
+<ul>
+  <li>Benchmarks: DGS5 3.80% (2025-12-31; ILLUSTRATIVE: hand-entered, not retrieved from FRED),
+      SOFR 4.30% (2025-12-31; ILLUSTRATIVE: hand-entered, not retrieved from FRED).</li>
+  <li>Credit spreads and refinance shares are analyst assumptions (config/refinancing_scenarios.toml), not observed company spreads.</li>
+  <li>Thresholds are analyst choices (config/risk_thresholds.toml), not banking standards.</li>
+  <li>Company data sources: Illustrative fictional data, manually entered (Phase 1 sample).</li>
+<li>short-term borrowings of 100 are not in the instrument list and are not stressed; add them as an instrument to include them</li><li>DGS5 value is ILLUSTRATIVE, not retrieved from FRED</li><li>credit spread is an analyst assumption, not an observed company spread</li><li>annual run-rate: assumes all refinancing in the horizon has already happened</li><li>instrument-level interest (236.4) differs from reported interest expense (180.0) by 31%: the instrument list may be incomplete, or the reported figure includes other items (fees, lease interest, capitalized interest)</li><li>operating loss: interest is not covered by earnings</li></ul>
+<p class="small">Key limitations: one refinancing rate for all maturing debt; EBIT held constant; hedges, fees and lease repricing ignored; results are a run-rate, not a forecast. See docs/assumptions_and_limitations.md.</p>
+</body>
+</html>

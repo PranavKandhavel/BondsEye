@@ -1,10 +1,12 @@
 # Methodology
 
-This document describes the calculations **implemented** as of Phase 6. Code:
+This document describes the calculations **implemented** as of Phase 8. Code:
 `src/debtwall/metrics/` (calculations), `src/debtwall/ingestion/` (source
 data selection, section 8), `src/debtwall/rates/` (benchmarks and scenario
-rates, section 9) and `src/debtwall/stress_testing/` (section 10). Risk labels
-(Phase 7) aren't implemented yet. Every assumption is also listed in
+rates, section 9), `src/debtwall/stress_testing/` (section 10),
+`src/debtwall/risk/` (screening labels, section 11) and
+`src/debtwall/analysis.py` (orchestration for the dashboard and reports,
+section 12). Every assumption is also listed in
 `docs/assumptions_and_limitations.md`.
 
 ## 1. General rules
@@ -18,7 +20,7 @@ rates, section 9) and `src/debtwall/stress_testing/` (section 10). Risk labels
 | Missing data | Any missing required input → `insufficient_data`. Never treated as zero. Never a partial sum |
 | Undefined ratios | Zero denominator, or a negative denominator that would rank companies backwards → `not_meaningful`, with the reason |
 | Sign convention | Costs and balances (interest expense, capex, cash, debt, maturities) must be ≥ 0. A negative value raises an error, because it's a data defect, not a financial condition |
-| No labels | Metrics measure. They don't classify. Thresholds belong to Phase 7 |
+| No labels in metrics | Metrics measure. They don't classify. Thresholds live only in the risk layer (section 11) |
 
 ### Status values
 
@@ -334,3 +336,84 @@ result is `insufficient_data`.
 Results are an **annualized run-rate**: they assume all refinancing in the
 horizon has already happened, at today's EBIT. They are not next year's
 income statement.
+
+## 11. Screening labels (Phase 7)
+
+Code: `src/debtwall/risk/`. Thresholds: `config/risk_thresholds.toml`.
+**These thresholds are analyst choices, not banking standards.** Each one has
+a written rationale, and none was tuned to any company's outcome.
+
+### Labels
+
+| Label | Meaning |
+|---|---|
+| Safe | No screening flag on the configured thresholds. **Not** "safe to lend" |
+| Watch | A measure is in the warning band |
+| At risk | A measure is in the risk band, or a condition (operating loss, EBITDA ≤ 0, funding gap) is bad in itself |
+| Insufficient data | Could not be assessed. **Missing data never produces Safe** |
+
+### Dimensions and default thresholds
+
+| Dimension | Measure | Watch | At risk | Not-meaningful handling |
+|---|---|---|---|---|
+| Liquidity | Liquidity coverage (section 2) | < 1.5× | < 1.0× | Nothing due → Safe |
+| Stressed coverage | Stressed interest coverage, `base` scenario (section 10) | < 2.5× | < 1.5× | EBIT ≤ 0 → **At risk**. No interest → Safe |
+| Leverage | Borrowings / EBITDA (section 4) | > 4.0× | > 6.0× | EBITDA ≤ 0 → **At risk** |
+| Concentration | Peak-year share (section 6) | > 30% | never on its own | No maturities → Safe |
+| Funding gap | Liquidity after repayment, `adverse` scenario, minus optional cash buffer (default 0) | — | < 0 | — |
+
+- **Boundary rule:** a value exactly **at** a threshold gets the better label
+  (1.5× liquidity coverage is Safe, 1.0× is Watch).
+- **Operating loss** is decided by EBIT's sign, not by the ratio. This settles
+  the Phase 6 open question without changing the Phase 3 metric: a negative
+  ratio never decides a label.
+
+### Overall label
+
+```
+any At risk            -> At risk        (enough evidence, even with gaps)
+else any Insufficient  -> Insufficient data
+else any Watch         -> Watch
+else                   -> Safe
+```
+
+Every label comes with a summary sentence: the flagged drivers first, then the
+dimensions not assessed, then the dimensions with no flag.
+
+### Separate views
+
+| View | Measures | Values |
+|---|---|---|
+| Financial risk | The label above | Safe / Watch / At risk / Insufficient data |
+| Refinancing need | Borrowings due within the horizon (USD m), and as % of available liquidity. **A size, not a risk** | Large (≥ 500 USD m by default) / Small / Unknown |
+| Relationship priority | Need × risk | Large & not At risk → *Discuss refinancing*; Large & At risk → *Credit review first*; Small → *Monitor*; unknown → *Complete data first* |
+
+### Ranked review list
+
+Order: label severity (At risk, Insufficient data, Watch, Safe), then the
+number of At-risk flags, then the number of Watch flags, then the larger
+refinancing need, then company id. The order is fully deterministic.
+
+## 12. Dashboard and reports (Phase 8)
+
+```
+data/sample CSVs ─► analysis.load_sample_dataset ─┐
+dashboard controls (benchmarks, scenarios, horizon)┤
+config/*.toml ─────────────────────────────────────┤
+                                                    ▼
+             analysis.analyse_company:  metrics (s.2–7) ─► scenario rates (s.9)
+                                         ─► stress per scenario (s.10) ─► sensitivity
+                                         ─► risk assessment (s.11)
+                                                    ▼
+                 app/dashboard.py (Streamlit)   reporting/company_note.py (HTML)
+```
+
+- The dashboard and reports **display only**. All formulas live in the tested
+  modules.
+- Dashboard controls change *assumptions* (benchmarks, shift, spread,
+  refinance share, horizon). Changed spreads are tagged "changed by analyst" in
+  their rationale.
+- Benchmarks in the dashboard are hand-entered and flagged ILLUSTRATIVE until
+  FRED data is wired in.
+- Rounding happens only for display (`reporting/formatting.py`), half up.
+  Missing values are shown as "—" or as their status, never as 0.

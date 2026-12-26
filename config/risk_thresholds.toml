@@ -1,0 +1,46 @@
+# Screening thresholds for the rule-based risk framework (Phase 7).
+#
+# THESE ARE ANALYST CHOICES, NOT BANKING STANDARDS. Each has a rationale and
+# can be changed. They were set WITHOUT reference to any company's outcome
+# (including Spirit's 2024 bankruptcy) and must not be tuned to it.
+#
+# Boundary rule: a value exactly AT a threshold gets the better label.
+#   "lower is worse":  value <  at_risk_below -> At risk; value <  watch_below -> Watch
+#   "higher is worse": value >  at_risk_above -> At risk; value >  watch_above -> Watch
+
+[liquidity]
+# Available liquidity (eligible cash + committed undrawn facilities) / borrowings due in the horizon.
+at_risk_below = 1.0
+watch_below = 1.5
+rationale = "Below 1.0x the company cannot repay what is due from its own resources; below 1.5x the cushion is thin because airlines need large operating cash."
+
+[stressed_coverage]
+# EBIT / stressed interest expense, under this refinancing scenario.
+scenario = "base"
+at_risk_below = 1.5
+watch_below = 2.5
+rationale = "Below 1.5x a modest earnings fall would leave interest uncovered; 2.5x leaves room for airline earnings volatility. An operating loss (EBIT <= 0) is always At risk."
+
+[leverage]
+# Total borrowings / EBITDA (leases excluded, as in Phase 3).
+at_risk_above = 6.0
+watch_above = 4.0
+rationale = "Above 4x borrowings take more than four years of EBITDA (before interest, tax, capex) to repay; above 6x is high for a cyclical industry. EBITDA <= 0 is always At risk."
+
+[concentration]
+# Largest single year (years 1-5) as % of all scheduled maturities.
+watch_above = 30.0
+rationale = "A wall above 30% in one year concentrates refinancing risk in one market window. Concentration alone can only raise a Watch: it matters through liquidity and market access."
+
+[funding_gap]
+# Liquidity left after repaying the principal lenders do not refinance, under this scenario.
+scenario = "adverse"
+at_risk_below = 0
+# Minimum operating cash to keep (USD millions). 0 = not applied (an open analyst choice).
+minimum_cash_buffer_usd_millions = 0
+rationale = "Negative means the company could not repay unrefinanced maturities from available liquidity in the adverse scenario."
+
+[refinancing_need]
+# Size view only: not a risk measure. Borrowings due in the horizon at or above this are "large".
+large_need_usd_millions = 500
+rationale = "Illustrative size above which a refinancing is material enough to discuss with the company."

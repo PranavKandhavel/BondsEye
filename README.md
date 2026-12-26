@@ -17,13 +17,13 @@ An explainable screening tool for airline **debt maturities** and
 
 **Phases 0–3 are complete** (project setup; accounting foundations and
 validated sample data; debt, lease and credit-facility data models; financial
-metrics engine). **Phase 4** (SEC data ingestion) is implemented and tested
-offline with simulated SEC responses. **Phases 5–6** (FRED benchmark rates and
-refinancing scenarios; the refinancing stress-testing engine) are implemented
-and tested. The FRED client has only been tested with simulated responses,
-because running it live needs your `FRED_API_KEY`. Neither the SEC nor the FRED
-client has been run against the live service yet. There is no risk labelling
-or dashboard yet. Those arrive in later phases (see `CLAUDE.md`, section 8).
+metrics engine). **Phases 4–8** are implemented and tested: SEC ingestion,
+FRED benchmarks and refinancing scenarios, the stress-testing engine,
+rule-based screening labels, and the Streamlit dashboard with one-page
+analysis notes. The SEC and FRED clients have only been tested with simulated
+responses; running them live needs `SEC_USER_AGENT` and `FRED_API_KEY` in
+`.env`. **The dashboard currently shows the fictional sample only**, with
+illustrative benchmarks. The Spirit backtest (Phase 9) is not built yet.
 
 What exists today:
 
@@ -49,6 +49,12 @@ What exists today:
   with a schedule-level fallback), sensitivity grid and break-even rate
   (`src/debtwall/stress_testing/`). Assumptions are listed in
   `docs/assumptions_and_limitations.md`
+- Rule-based screening: Safe / Watch / At risk / Insufficient data, with a
+  driver sentence for every label, separate refinancing-need and relationship
+  views, and a ranked review list (`src/debtwall/risk/`). Thresholds are in
+  `config/risk_thresholds.toml`
+- Streamlit dashboard (`app/`) and one-page HTML company notes
+  (`src/debtwall/reporting/`; samples in `docs/sample_reports/`)
 - Sample datasets for two **fictional** airlines (`data/sample/`)
 - Unit tests (`tests/unit/`), data dictionary, glossary and learning notes (`docs/`)
 
@@ -57,6 +63,8 @@ Try it:
 ```powershell
 python scripts/validate_sample.py
 python scripts/run_stress.py      # stress scenarios on the fictional sample (illustrative rates)
+python scripts/generate_reports.py   # one-page notes -> docs/sample_reports/
+streamlit run app/dashboard.py    # the dashboard (opens in your browser)
 ```
 
 ## Setup (Windows, PowerShell)
@@ -70,8 +78,8 @@ python -m venv .venv
 # 2. Activate it (your prompt will show "(.venv)")
 .\.venv\Scripts\Activate.ps1
 
-# 3. Install the project in editable mode, plus development tools
-python -m pip install -e ".[dev]"
+# 3. Install the project in editable mode, plus development and dashboard tools
+python -m pip install -e ".[dev,dashboard]"
 
 # 4. Create your private configuration file from the template
 Copy-Item .env.example .env
@@ -118,10 +126,15 @@ src/debtwall/
   metrics/          financial ratios (pure functions returning MetricResult)
   rates/            benchmark registry, benchmark selection, scenario rates
   stress_testing/   refinancing stress engine, sensitivity, break-even
+  risk/             screening rules, labels with drivers, review ranking
+  reporting/        display formatting and the one-page HTML note
+  analysis.py       runs metrics -> rates -> stress -> risk for the UI and reports
+app/                Streamlit dashboard (dashboard.py) and Plotly charts (charts.py)
   config.py         settings from .env
-config/             analyst assumptions (refinancing_scenarios.toml)
+config/             analyst assumptions (refinancing_scenarios.toml, risk_thresholds.toml)
 scripts/            runnable helpers (validate_sample.py, run_stress.py, fetch_fred.py, ...)
 tests/unit/         fast, isolated tests
+tests/integration/  dashboard smoke test
 data/sample/        small fictional dataset (committed)
 data/               see data/README.md (raw downloads not committed)
 docs/               data dictionary, glossary, learning notes
