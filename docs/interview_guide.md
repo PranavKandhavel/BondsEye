@@ -2,7 +2,7 @@
 
 > For you, the student. Practise saying these answers aloud in your own words.
 > Everything here describes **what is actually built**. Where something isn't
-> done yet (the live Spirit run), the guide says so. Say it the same way in an
+> done yet (human verification of the Spirit inputs), the guide says so. Say it the same way in an
 > interview.
 
 ## 1. The 60-second pitch
@@ -18,9 +18,10 @@ rates come from FRED. It stress-tests refinancing across the whole debt
 portfolio and applies five transparent rules that give a label like *Watch* or
 *At risk*, always with the reason. It's deliberately a screening tool, not a
 credit rating. I built a point-in-time backtest for Spirit Airlines as of
-December 2023 that guards against look-ahead bias. The machinery is tested,
-and the real-data run is the next step: it needs the maturity table entered by
-hand from the filing."
+December 2023 that guards against look-ahead bias. On information public at
+that date it labels Spirit *At risk*, because it was losing money at the
+operating level, while rating its near-term liquidity as fine. That's
+provisional until I finish verifying the inputs against the filing."
 
 ## 2. Walkthrough, layer by layer (5 minutes)
 
@@ -115,10 +116,15 @@ hand from the filing."
     case, no base rate of false positives, and the project was designed
     knowing the outcome. At most it shows the warning signs were visible in
     public data.
-17. *What's the result?* "The backtest machinery is built and tested end to
-    end on synthetic filings. The real Spirit run needs the FY2022 maturity
-    table and facilities entered and verified by hand. That's the next step."
-    (Update this answer once `docs/backtest_findings.md` is complete.)
+17. *What's the result?* "On data public by 31 Dec 2023, the screen said
+    *At risk*, 323 days before the Chapter 11 filing. The drivers were an
+    operating loss of about $600m and negative EBITDA, so interest wasn't
+    covered even before any refinancing stress. But it rated liquidity
+    *Safe* (4.9x near-term maturities), because it used year-old FY2022 cash.
+    The Q3 2023 10-Q, already public, showed liquidity down about $520m, GTF
+    engine groundings and a pending merger: things my annual-only design
+    missed. The label held under every sensitivity check. The inputs are
+    still being verified by hand, so I call it provisional."
 
 **Engineering**
 18. *How do you know your numbers are right?* Every formula has a unit test
@@ -150,7 +156,8 @@ hand from the filing."
 - Delivered a **Streamlit/Plotly dashboard** and one-page analyst notes, with
   financial logic kept out of the UI.
 
-Don't claim a Spirit result until it exists and is verified.
+Don't claim a Spirit result on your resume until every input in
+`docs/backtest_findings.md` section 7 is verified by you.
 
 ## 6. Mock interview (the Phase 10 gate)
 

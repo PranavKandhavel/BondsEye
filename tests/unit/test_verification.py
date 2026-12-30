@@ -77,9 +77,19 @@ def test_item_must_match_record_type() -> None:
         entry(record_type="debt_maturity", item="cash_and_cash_equivalents")
 
 
-def test_empty_log_template_loads() -> None:
-    assert load_records_from_csv(ROOT / "data/verification/verification_log.csv", VerificationEntry) == []
-    assert load_records_from_csv(ROOT / "data/manual/manual_facts.csv", FinancialFact) == []
+def _check_manual_provenance(record) -> None:
+    # Hand-entered rows must say where they came from, and must not claim
+    # verification unless a verification log entry did it.
+    assert record.accession_number and record.source_url and record.filing_date
+    assert record.extraction_method == "manual_entry"
+    assert record.validation_status == ValidationStatus.UNVERIFIED
+
+
+def test_verification_log_and_manual_facts_load_with_provenance() -> None:
+    load_records_from_csv(ROOT / "data/verification/verification_log.csv", VerificationEntry)
+    for fact in load_records_from_csv(ROOT / "data/manual/manual_facts.csv", FinancialFact):
+        _check_manual_provenance(fact)
+        assert fact.notes, "a manual fact must explain where in the filing it was read"
 
 
 # --- Applying decisions ---
@@ -198,7 +208,9 @@ def test_manual_entry_fills_a_documented_gap(companyfacts_payload, company) -> N
     assert metrics["cash_coverage"].value == D("1.625")
 
 
-def test_empty_manual_debt_templates_load() -> None:
+def test_manual_debt_files_load_with_provenance() -> None:
     from debtwall.models.debt import CreditFacility, DebtMaturityEntry
-    assert load_records_from_csv(ROOT / "data/manual/credit_facilities.csv", CreditFacility) == []
-    assert load_records_from_csv(ROOT / "data/manual/debt_maturities.csv", DebtMaturityEntry) == []
+    for path, model in (("data/manual/credit_facilities.csv", CreditFacility),
+                        ("data/manual/debt_maturities.csv", DebtMaturityEntry)):
+        for record in load_records_from_csv(ROOT / path, model):
+            _check_manual_provenance(record)

@@ -88,17 +88,23 @@ def parse_usd_observations(payload: Mapping[str, Any], tag: str) -> list[XbrlObs
 
 
 def _ranked_observations(payload: Mapping[str, Any], mapping: MetricMapping) -> list[XbrlObservation]:
-    """Per period, keep observations of the highest-ranked accepted tag only."""
+    """Per period AND filing, keep observations of the highest-ranked accepted tag only.
+
+    Ranking must be done within each filing, never across filings. Otherwise a
+    later filing that re-tags an old period (e.g. a 2025 10-K reporting FY2022
+    under a newer tag) would knock out the value an earlier filing reported,
+    and a point-in-time backtest would lose data that was public at its cutoff.
+    """
     by_tag = {tag: parse_usd_observations(payload, tag) for tag in mapping.accepted}
-    winner: dict[tuple[date | None, date], str] = {}
+    winner: dict[tuple[date | None, date, str], str] = {}
     for tag in mapping.accepted:
         for obs in by_tag[tag]:
-            winner.setdefault((obs.start, obs.end), tag)
+            winner.setdefault((obs.start, obs.end, obs.accession_number), tag)
     return [
         obs
         for tag in mapping.accepted
         for obs in by_tag[tag]
-        if winner[(obs.start, obs.end)] == tag
+        if winner[(obs.start, obs.end, obs.accession_number)] == tag
     ]
 
 

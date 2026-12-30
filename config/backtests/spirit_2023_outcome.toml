@@ -6,4 +6,4 @@ company_id = "SPIRIT"
 event = "Chapter 11 bankruptcy filing"
 event_date = 2024-11-18
 validation_status = "unverified"
-source = "TO CITE: Spirit Airlines Form 8-K reporting the Chapter 11 filing (accession number and URL)."
+source = "Spirit Airlines Form 8-K filed 2024-11-18, Item 1.03 (Bankruptcy or Receivership): 'On November 18, 2024, Spirit filed a petition under chapter 11'. Accession 0000950103-24-016405, https://www.sec.gov/Archives/edgar/data/1498710/000095010324016405/dp220813_8k.htm"

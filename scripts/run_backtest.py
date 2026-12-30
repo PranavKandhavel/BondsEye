@@ -79,6 +79,9 @@ def market_from_fred(scenario_set, cutoff, refresh: bool) -> MarketInputs:
 
 
 def main() -> int:
+    # Label badges use symbols (e.g. ✕) that the Windows cp1252 console cannot encode.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--spec", type=Path, default=DEFAULT_SPEC)
     parser.add_argument("--outcome", type=Path, default=None,

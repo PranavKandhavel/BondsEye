@@ -142,8 +142,11 @@ class FredClient:
         for attempt in range(self._max_retries + 1):
             self._throttle()
             try:
-                # The key goes in `params`, so it is never part of `url`.
-                response = self._client.get(url, params={"api_key": self._api_key})
+                # The key is merged in only here, so it is never part of `url`.
+                # Merge explicitly: since httpx 0.28, `get(url, params=...)`
+                # REPLACES the URL's query string instead of adding to it.
+                request_url = httpx.URL(url).copy_merge_params({"api_key": self._api_key})
+                response = self._client.get(request_url)
             except httpx.TransportError as exc:
                 if attempt == self._max_retries:
                     raise FredClientError(f"network error fetching {url}: {exc}") from exc

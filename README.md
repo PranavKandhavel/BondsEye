@@ -21,9 +21,9 @@ in plain words:
 | Area | Status |
 |---|---|
 | Metrics, scenarios, stress test, risk labels, dashboard, reports | Done, tested on the fictional sample |
-| SEC and FRED clients | Tested with simulated responses; **not yet run live**: needs `SEC_USER_AGENT` and `FRED_API_KEY` in `.env` |
+| SEC and FRED clients | Tested with simulated responses and **run live** on 2026-12-30 (needs `SEC_USER_AGENT` and `FRED_API_KEY` in `.env`) |
 | Dashboard data | **Fictional sample only**, with illustrative benchmarks |
-| Spirit Airlines backtest (cutoff 2023-12-31) | Machinery built and tested end to end on synthetic filings; **real run pending** manual extraction of the FY2022 maturity table. See `docs/backtest_findings.md` |
+| Spirit Airlines backtest (cutoff 2023-12-31) | **Run on real data** (2026-12-30): label *At risk* (negative EBIT/EBITDA; liquidity rated Safe on year-old data). **Provisional**: inputs not yet human-verified. See `docs/backtest_findings.md` |
 
 What exists today:
 
@@ -139,7 +139,7 @@ python scripts/run_backtest.py --compare-outcome  # only after recording the res
 | `docs/assumptions_and_limitations.md` | Every assumption, and what it can get wrong |
 | `docs/data_dictionary.md`, `docs/glossary.md` | Fields and terms |
 | `docs/sources_and_extraction.md` | SEC data handling |
-| `docs/backtest_findings.md` | Spirit backtest design and (pending) results |
+| `docs/backtest_findings.md` | Spirit backtest design, provisional results and outcome comparison |
 | `docs/interview_guide.md` | Pitch, walkthrough, Q&A, resume bullets |
 | `docs/learning_notes/phase_N.md` | Study notes for each phase |
 

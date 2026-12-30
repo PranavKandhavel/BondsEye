@@ -105,7 +105,8 @@ If they ever are, that has to be disclosed alongside the backtest (CLAUDE.md sec
 
 ## H. Backtest limitations (Phase 9)
 
-- **Not yet run on real data.** See the status in `docs/backtest_findings.md`.
+- **Run on real data, not yet human-verified.** The 2026-12-30 run uses
+  unverified inputs; see the status and open items in `docs/backtest_findings.md`.
 - **Stale information by design.** Annual figures only: at a 31 Dec 2023
   cutoff the model sees FY2022 figures, which are 12 months old. Deterioration
   visible in the 2023 10-Qs is missed until LTM figures are implemented.

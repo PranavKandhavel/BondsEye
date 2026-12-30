@@ -76,6 +76,25 @@ def test_key_is_sent_but_not_returned_or_stored(tmp_path: Path) -> None:
     assert record.content_path.parts[-4] == "fred"
 
 
+def test_key_is_added_without_dropping_query_parameters() -> None:
+    # Regression: httpx >= 0.28 replaces a URL's query when `params=` is passed,
+    # which silently sent FRED only the api_key (HTTP 400 on real requests).
+    sent: list[httpx.URL] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request.url)
+        return httpx.Response(200, content=payload(("2023-12-29", "3.84")))
+
+    client = make_client(handler, FakeTime())
+    client.get_observations("DGS5", date(2023, 12, 1), date(2023, 12, 31), date(2023, 12, 31))
+    params = sent[0].params
+    assert params["series_id"] == "DGS5"
+    assert params["file_type"] == "json"
+    assert params["observation_start"] == "2023-12-01"
+    assert params["realtime_start"] == params["realtime_end"] == "2023-12-31"
+    assert params["api_key"] == KEY
+
+
 def test_url_containing_key_is_refused() -> None:
     client = make_client(lambda r: httpx.Response(200), FakeTime())
     with pytest.raises(ValueError):

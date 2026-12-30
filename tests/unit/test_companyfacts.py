@@ -24,8 +24,10 @@ def test_registry_loads_and_keys_on_cik() -> None:
     companies = load_records_from_csv(REGISTRY, Company)
     assert {c.company_id for c in companies} == {"SPIRIT", "SOUTHWEST"}
     assert all(len(c.cik) == 10 for c in companies)
-    # Entered from memory: must stay unverified until checked against the SEC.
-    assert all(c.cik_verification == "unverified" for c in companies)
+    # A CIK may be marked verified only with the date it was checked against the SEC.
+    for c in companies:
+        assert c.cik_verification in ("unverified", "verified")
+        assert (c.verified_on is not None) == (c.cik_verification == "verified")
 
 
 def test_only_periodic_usd_observations_are_parsed(companyfacts_payload) -> None:
@@ -67,15 +69,39 @@ def test_fy_label_is_not_used_to_identify_the_period(companyfacts_payload, compa
     assert {f.period_end for f in repeated} == {date(2022, 12, 31), date(2023, 12, 31)}
 
 
-def test_tag_ranking_applies_per_period(companyfacts_payload, company) -> None:
+def test_tag_ranking_applies_per_period_and_filing(companyfacts_payload, company) -> None:
     result = extract_company_facts(companyfacts_payload, company)
-    interest = {f.period_end.year: f for f in facts_for(result, Metric.INTEREST_EXPENSE)}
-    # 2022: InterestExpense (rank 1) wins; the lower-ranked 151m is not used
-    assert interest[2022].xbrl_tag == "InterestExpense"
-    assert interest[2022].value == D(150_000_000)
-    # 2023: only InterestExpenseNonoperating exists
-    assert interest[2023].xbrl_tag == "InterestExpenseNonoperating"
-    assert len(facts_for(result, Metric.INTEREST_EXPENSE)) == 2
+    interest = facts_for(result, Metric.INTEREST_EXPENSE)
+    fy22 = {f.filing_date.year: f for f in interest if f.period_end.year == 2022}
+    # The FY2022 10-K's own value survives, under its own (rank 1) tag...
+    assert fy22[min(fy22)].xbrl_tag == "InterestExpense"
+    assert fy22[min(fy22)].value == D(150_000_000)
+    # ...and the later filing's FY2022 comparative is kept as a separate
+    # observation (point-in-time selection and conflict checks decide later).
+    assert fy22[max(fy22)].xbrl_tag == "InterestExpenseNonoperating"
+    assert fy22[max(fy22)].value == D(151_000_000)
+    fy23 = [f for f in interest if f.period_end.year == 2023]
+    assert [f.xbrl_tag for f in fy23] == ["InterestExpenseNonoperating"]
+    assert len(interest) == 3
+
+
+def test_later_retagging_does_not_erase_earlier_filing(company) -> None:
+    # Regression (Spirit FY2022): the 2023 10-K used InterestExpenseDebt, the
+    # 2025 10-K re-reported FY2022 under higher-ranked InterestExpenseNonoperating.
+    # Ranking across filings dropped the 2023 value, so a 2023 cutoff saw nothing.
+    def item(val, accn, filed):
+        return {"val": val, "start": "2022-01-01", "end": "2022-12-31", "accn": accn,
+                "form": "10-K", "filed": filed, "fy": 2022, "fp": "FY"}
+
+    payload = {"cik": int(company.cik), "entityName": company.name, "facts": {"us-gaap": {
+        "InterestExpenseDebt": {"units": {"USD": [item(139_905_000, "0001498710-23-000080", "2023-02-06"),
+                                                   item(139_905_000, "0001498710-25-000008", "2025-03-03")]}},
+        "InterestExpenseNonoperating": {"units": {"USD": [item(139_905_000, "0001498710-25-000008", "2025-03-03")]}},
+    }}}
+    interest = facts_for(extract_company_facts(payload, company), Metric.INTEREST_EXPENSE)
+    by_accession = {f.accession_number: f.xbrl_tag for f in interest}
+    assert by_accession == {"0001498710-23-000080": "InterestExpenseDebt",
+                            "0001498710-25-000008": "InterestExpenseNonoperating"}
 
 
 def test_quarterly_and_ytd_flows_keep_their_exact_dates(companyfacts_payload, company) -> None:
